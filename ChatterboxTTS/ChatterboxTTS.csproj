@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+    
+    <ItemGroup>
+        <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.31"/>
+        <PackageReference Include="NAudio" Version="2.2.1"/>
+    </ItemGroup>
+
+    <Target Name="NAudioToManagedLibs" BeforeTargets="BeforeBuild">
+        <!-- Copy the NAudio DLLs to a known location, you might have to modify the location if it doesn't match with yours -->
+        <Exec Command="copy /y &quot;%USERPROFILE%\.nuget\packages\naudio\2.2.1\lib\net472\NAudio.dll&quot; &quot;$(MsBuildThisFileDirectory)\..\.ManagedLibs\&quot;" />
+        <Exec Command="copy /y &quot;%USERPROFILE%\.nuget\packages\naudio.winmm\2.2.1\lib\netstandard2.0\NAudio.WinMM.dll&quot; &quot;$(MsBuildThisFileDirectory)\..\.ManagedLibs\&quot;" />
+        <Exec Command="copy /y &quot;%USERPROFILE%\.nuget\packages\naudio.core\2.2.1\lib\netstandard2.0\NAudio.Core.dll&quot; &quot;$(MsBuildThisFileDirectory)\..\.ManagedLibs\&quot;" />
+        <Exec Command="copy /y &quot;%USERPROFILE%\.nuget\packages\naudio.wasapi\2.2.1\lib\netstandard2.0\NAudio.Wasapi.dll&quot; &quot;$(MsBuildThisFileDirectory)\..\.ManagedLibs\&quot;" />
+    </Target>
+</Project>
