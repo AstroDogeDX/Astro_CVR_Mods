@@ -29,6 +29,15 @@ Adds the missing VR input for `Input Car Boost` making the parameter stream actu
 
 ---
 
+## [IndexScaleGrip](IndexScaleGrip)
+
+*Makes the Universal Scaling gesture easier on Valve Index controllers.*
+
+The scaling gesture needs a very hard squeeze on Index controllers. This makes it use the game's own Index grip strength
+setting (the one for grabbing objects) instead!
+
+---
+
 ## Building
 
 In order to build this project follow the instructions (thanks [@Daky](https://github.com/dakyneko) & [@kafeijao](https://github.com/kafeijao)!):

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.31"/>
+        <PackageReference Include="NAudio" Version="2.2.1"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The quick menu API (UILib) is part of the game these days, but the stripped Assembly-CSharp in .ManagedLibs predates it, so this mod compiles against the game's own. -->
+        <Reference Remove="Assembly-CSharp" />
+        <Reference Include="Assembly-CSharp">
+            <HintPath>$(CVRPATH)\ChilloutVR_Data\Managed\Assembly-CSharp.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The icons for the quick menu page -->
+        <EmbeddedResource Include="Resources\*.png" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Optional at runtime (only used to add the 'Apply' button to the settings page), but needed to compile. Copy it from your CVR Mods folder into .ManagedLibs -->
+        <Reference Include="UIExpansionKit">
+            <HintPath>$(MsBuildThisFileDirectory)\..\.ManagedLibs\UIExpansionKit.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
+
+    <Target Name="NAudioToManagedLibs" BeforeTargets="BeforeBuild">
+        <!-- Copy the NAudio DLLs to a known location, you might have to modify the location if it doesn't match with yours -->
+        <Exec Command="copy /y &quot;%USERPROFILE%\.nuget\packages\naudio\2.2.1\lib\net472\NAudio.dll&quot; &quot;$(MsBuildThisFileDirectory)\..\.ManagedLibs\&quot;" />
+        <Exec Command="copy /y &quot;%USERPROFILE%\.nuget\packages\naudio.winmm\2.2.1\lib\netstandard2.0\NAudio.WinMM.dll&quot; &quot;$(MsBuildThisFileDirectory)\..\.ManagedLibs\&quot;" />
+        <Exec Command="copy /y &quot;%USERPROFILE%\.nuget\packages\naudio.core\2.2.1\lib\netstandard2.0\NAudio.Core.dll&quot; &quot;$(MsBuildThisFileDirectory)\..\.ManagedLibs\&quot;" />
+        <Exec Command="copy /y &quot;%USERPROFILE%\.nuget\packages\naudio.wasapi\2.2.1\lib\netstandard2.0\NAudio.Wasapi.dll&quot; &quot;$(MsBuildThisFileDirectory)\..\.ManagedLibs\&quot;" />
+    </Target>
+</Project>

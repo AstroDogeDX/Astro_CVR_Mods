@@ -17,7 +17,7 @@ $cvrDefaultPath = "D:\SteamLibrary\steamapps\common\ChilloutVR"
 $dllsToStrip = @('Assembly-CSharp.dll','Assembly-CSharp-firstpass.dll')
 
 # Array with the mods to grab
-$modNames = @()
+$modNames = @("UIExpansionKit")
 
 # Array with dlls to ignore from ManagedLibs
 $cvrManagedLibNamesToIgnore = @("netstandard", "Mono.Cecil", "Unity.Burst.Cecil")
