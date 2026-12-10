@@ -42,22 +42,14 @@ setting (the one for grabbing objects) instead!
 
 ---
 
-## [DesktopScaling](DesktopScaling)
+## [SuperUniversalScaling](SuperUniversalScaling)
 
-*Change your height in desktop mode with Shift + Scroll.*
+*Better height controls for desktop and VR, using the game's Universal Scaling.*
 
-Uses the game's Universal Scaling, so world rules still apply. Shift + Middle Click on a player copies their height (or
-resets yours when there's nobody there), and holding Ctrl lets you click players with the mouse pointer instead of
-aiming. There's an optional setting to go past the normal height limits.
-
----
-
-## [BetterUniversalScaling](BetterUniversalScaling)
-
-*The VR scaling gesture, plus quick height copying.*
-
-While holding the scaling gesture, turn your hands so one is above the other to copy the height of the player you're
-looking at, or to reset your own when there's nobody in view. Also has the optional extended height limits.
+On desktop, Shift + Scroll changes your height, and Shift + Middle Click on a player copies their height (or resets
+yours when there's nobody there). Hold Ctrl to click players with the mouse pointer instead of aiming. In VR, turn your
+hands so one is above the other during the scaling gesture to copy the height of the player you're looking at, or to
+reset your own with nobody in view. Both have an optional setting to go past the normal height limits.
 
 ---
 

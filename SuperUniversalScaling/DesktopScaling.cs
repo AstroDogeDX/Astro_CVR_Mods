@@ -12,61 +12,10 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Astro.DesktopScaling
+namespace Astro.SuperUniversalScaling
 {
-    /// <summary>
-    /// Desktop mode: Shift + scroll wheel changes your avatar height, and Shift + middle click copies the height of the
-    /// player under the crosshair (or resets to default when there is none), all through the game's
-    /// Universal Scaling system (the same path as the height setting and the VR scaling gesture),
-    /// so world rules (scaling disabled, min/max height) and the "smooth scaling" setting all apply.
-    /// </summary>
-    public sealed class DesktopScalingMod : MelonMod
-    {
-        internal static MelonPreferences_Entry<bool> Enabled;
-        internal static MelonPreferences_Entry<float> StepPercent;
-        internal static MelonPreferences_Entry<bool> InvertScroll;
-        internal static MelonPreferences_Entry<bool> SnapToDefault;
-        internal static MelonPreferences_Entry<bool> ShowHud;
-        internal static MelonPreferences_Entry<bool> ExtendedLimits;
-        internal static MelonPreferences_Entry<bool> MiddleClickCopy;
-        internal static MelonPreferences_Entry<bool> DebugLog;
-        internal static MelonLogger.Instance Log;
-
-        public override void OnUpdate() => ScrollScaler.CheckAfterStep();
-
-        public override void OnInitializeMelon()
-        {
-            Log = LoggerInstance;
-            var cat = MelonPreferences.CreateCategory("DesktopScaling", "Desktop Scaling");
-            Enabled = cat.CreateEntry("Enabled", true, "Enabled",
-                "Shift + scroll wheel changes your avatar height in desktop mode.");
-            StepPercent = cat.CreateEntry("StepPercent", 5f, "Step (%)",
-                "How much each scroll notch changes your height, in percent (0.5 - 50).");
-            InvertScroll = cat.CreateEntry("InvertScroll", false, "Invert scroll",
-                "Off: scroll up = taller. On: scroll up = shorter.");
-            SnapToDefault = cat.CreateEntry("SnapToDefault", true, "Snap to default height",
-                "Stop at the avatar's own height when scrolling past it.");
-            ShowHud = cat.CreateEntry("ShowHud", true, "Show height on HUD",
-                "Show the new height as a HUD message while scaling.");
-            ExtendedLimits = cat.CreateEntry("ExtendedLimits", false, "Extended height limits",
-                "Lift the standard 0.2 m - 5 m range to the one the game allows OSC (1 cm - 10 km). A world that disables " +
-                "scaling or sets its own height limits still wins. Heights outside 0.2 m - 5 m apply instantly (no smoothing).");
-            MiddleClickCopy = cat.CreateEntry("MiddleClickCopy", true, "Shift + middle click copies height",
-                "Shift + middle click on a player (aimed with the crosshair, or with the mouse pointer while holding Ctrl to release the cursor) copies their height; on anything else it resets to your default height. Zoom ignores Shift + middle click.");
-            DebugLog = cat.CreateEntry("DebugLog", false, "Debug log",
-                "Log every scaling step to the MelonLoader console/log (for troubleshooting).");
-
-            try
-            {
-                HarmonyInstance.PatchAll(typeof(InputManagerPatch));
-                Log.Msg("Desktop mode: Shift + scroll wheel scales your avatar; Shift + middle click copies a player's height (or resets to default).");
-            }
-            catch (Exception e)
-            {
-                Log.Error("Could not hook the game's input update; Shift + scroll scaling is off. " + e);
-            }
-        }
-    }
+    // Desktop mode: Shift + scroll changes your height; Shift + middle click (aimed with the crosshair, or with the
+    // mouse pointer while Ctrl releases the cursor) copies a player's height or resets to default.
 
     [HarmonyPatch(typeof(CVRInputManager), "Update")]
     internal static class InputManagerPatch
@@ -79,7 +28,7 @@ namespace Astro.DesktopScaling
     internal static class ScrollScaler
     {
         private const string HudCategory = "(Local) Client";
-        private const string HudId = "DesktopScaling.Height";
+        private const string HudId = "SuperUniversalScaling.Desktop";
         private static float _nextBlockedNotice;
         private static bool _errorLogged;
 
@@ -90,7 +39,7 @@ namespace Astro.DesktopScaling
         {
             try
             {
-                if (!DesktopScalingMod.Enabled.Value) { _blockZoomUntilRelease = false; return; }
+                if (!DesktopSettings.Enabled.Value) { _blockZoomUntilRelease = false; return; }
                 Mouse mouse = Mouse.current;
 
                 // A middle press that started with Shift held never reaches zoom, for as long as the button stays
@@ -103,7 +52,7 @@ namespace Astro.DesktopScaling
 
                 if (!CanAct(input, out PlayerSetup player, out bool freeCursor)) return;
 
-                if (DesktopScalingMod.MiddleClickCopy.Value && mouse != null && mouse.middleButton.wasPressedThisFrame)
+                if (DesktopSettings.MiddleClickCopy.Value && mouse != null && mouse.middleButton.wasPressedThisFrame)
                 {
                     _blockZoomUntilRelease = true;
                     input.zoom = false;
@@ -120,7 +69,7 @@ namespace Astro.DesktopScaling
             {
                 if (_errorLogged) return;
                 _errorLogged = true;
-                DesktopScalingMod.Log.Error("DesktopScaling input handling failed (logged once): " + e);
+                SuperUniversalScalingMod.Log.Error("DesktopScaling input handling failed (logged once): " + e);
             }
         }
 
@@ -234,8 +183,8 @@ namespace Astro.DesktopScaling
             if (ScalingBlocked()) return;
 
             int direction = scroll > 0f ? 1 : -1;
-            if (DesktopScalingMod.InvertScroll.Value) direction = -direction;
-            float factor = 1f + Mathf.Clamp(DesktopScalingMod.StepPercent.Value, 0.5f, 50f) / 100f;
+            if (DesktopSettings.InvertScroll.Value) direction = -direction;
+            float factor = 1f + Mathf.Clamp(DesktopSettings.StepPercent.Value, 0.5f, 50f) / 100f;
 
             float current = player.DesiredHeight;
             float initial = player.InitialHeight;
@@ -259,7 +208,7 @@ namespace Astro.DesktopScaling
             // so snapping from a height a hair off the default would be a no-op and the detent would never release.
             bool atDefault = initial > 0f && Mathf.Abs(current - initial) <= initial * 0.005f;
             bool snapped = false;
-            if (DesktopScalingMod.SnapToDefault.Value && initial > 0f && !atDefault
+            if (DesktopSettings.SnapToDefault.Value && initial > 0f && !atDefault
                 && (current - initial) * (target - initial) < 0f)
             {
                 target = initial;
@@ -285,7 +234,7 @@ namespace Astro.DesktopScaling
         {
             min = UniversalScaling.HeightMinimum;
             max = Mathf.Max(min, UniversalScaling.HeightMaximum);
-            if (!DesktopScalingMod.ExtendedLimits.Value) return;
+            if (!DesktopSettings.ExtendedLimits.Value) return;
             if (min <= UniversalScaling.UserMinHeight) min = UniversalScaling.AbsoluteMinHeight;
             if (max >= UniversalScaling.UserMaxHeight) max = UniversalScaling.AbsoluteMaxHeight;
         }
@@ -299,7 +248,7 @@ namespace Astro.DesktopScaling
             float max = Mathf.Max(min, UniversalScaling.HeightMaximum);
             bool inStandardRange = meters >= min && meters <= max;
             return UniversalScaling.TrySetHeight(meters,
-                inStandardRange || !DesktopScalingMod.ExtendedLimits.Value ? HeightSource.User : HeightSource.External);
+                inStandardRange || !DesktopSettings.ExtendedLimits.Value ? HeightSource.User : HeightSource.External);
         }
 
         private static float _checkAt = -1f;
@@ -319,7 +268,7 @@ namespace Astro.DesktopScaling
 
         private static void Debug(string message)
         {
-            if (DesktopScalingMod.DebugLog.Value) DesktopScalingMod.Log.Msg(message);
+            if (DesktopSettings.DebugLog.Value) SuperUniversalScalingMod.Log.Msg(message);
         }
 
         private static string Describe(float height, float initial)
@@ -337,7 +286,7 @@ namespace Astro.DesktopScaling
 
         private static void Hud(string headline, string text)
         {
-            if (!DesktopScalingMod.ShowHud.Value || CohtmlHud.Instance == null) return;
+            if (!DesktopSettings.ShowHud.Value || CohtmlHud.Instance == null) return;
             CohtmlHud.Instance.ViewDropTextImmediate(HudCategory, headline, text, HudId, false);
         }
     }

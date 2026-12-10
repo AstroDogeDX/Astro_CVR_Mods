@@ -8,51 +8,10 @@ using HarmonyLib;
 using MelonLoader;
 using UnityEngine;
 
-namespace Astro.BetterUniversalScaling
+namespace Astro.SuperUniversalScaling
 {
-    /// <summary>
-    /// VR: keeps the game's Universal Scaling hand gesture (grip, or grip + trigger, then move hands in/out), and adds:
-    ///  - turn your hands from side-by-side to one-above-the-other mid-gesture to copy the height of the player you're looking at;
-    ///  - optional extended height limits (1 cm - 10 km, the range the game allows OSC).
-    /// Implemented as a replacement for UniversalScaling.OnGestureStay that follows the game's own code, so gesture
-    /// settings, snapping, the hand-span indicator, world rules and other mods hooking IsGripping keep working.
-    /// </summary>
-    public sealed class BetterUniversalScalingMod : MelonMod
-    {
-        internal static MelonPreferences_Entry<bool> Enabled;
-        internal static MelonPreferences_Entry<bool> CopyGesture;
-        internal static MelonPreferences_Entry<float> GazeAngle;
-        internal static MelonPreferences_Entry<bool> ExtendedLimits;
-        internal static MelonPreferences_Entry<bool> ShowHud;
-        internal static MelonLogger.Instance Log;
-
-        public override void OnInitializeMelon()
-        {
-            Log = LoggerInstance;
-            var cat = MelonPreferences.CreateCategory("BetterUniversalScaling", "Better Universal Scaling");
-            Enabled = cat.CreateEntry("Enabled", true, "Enabled",
-                "Use this mod's version of the VR scaling gesture. Off: the game's own gesture, unchanged.");
-            CopyGesture = cat.CreateEntry("CopyGesture", true, "Stacked hands copy height",
-                "During the scaling gesture, turn your hands so one is above the other to copy the height of the player you're looking at; with nobody in view it resets you to your default height.");
-            GazeAngle = cat.CreateEntry("GazeAngle", 12f, "Look-at angle (degrees)",
-                "How close to the centre of your view a player has to be to count as 'looked at' (2 - 45).");
-            ExtendedLimits = cat.CreateEntry("ExtendedLimits", false, "Extended height limits",
-                "Lift the standard 0.2 m - 5 m range to the one the game allows OSC (1 cm - 10 km). A world that disables " +
-                "scaling or sets its own height limits still wins.");
-            ShowHud = cat.CreateEntry("ShowHud", true, "Show HUD messages",
-                "Show a HUD message when a height is copied or reset.");
-
-            try
-            {
-                HarmonyInstance.PatchAll(typeof(GestureStayPatch));
-                Log.Msg("VR scaling gesture: stack your hands vertically to copy the height of the player you're looking at; with nobody in view it resets you to your default height.");
-            }
-            catch (Exception e)
-            {
-                Log.Error("Could not hook the VR scaling gesture; the game's own gesture stays in use. " + e);
-            }
-        }
-    }
+    // VR: the game's Universal Scaling gesture, plus stacked hands to copy the looked-at player's height (or reset
+    // to default), with scaling paused while the hands are tilted toward that position.
 
     [HarmonyPatch(typeof(UniversalScaling), "OnGestureStay")]
     internal static class GestureStayPatch
@@ -61,7 +20,7 @@ namespace Astro.BetterUniversalScaling
 
         private static bool Prefix(float distance, Transform leftHand, Transform rightHand)
         {
-            if (!BetterUniversalScalingMod.Enabled.Value) return true;
+            if (!VrSettings.Enabled.Value) return true;
             try
             {
                 GestureScaler.Stay(distance, leftHand, rightHand);
@@ -72,7 +31,7 @@ namespace Astro.BetterUniversalScaling
                 if (!_errorLogged)
                 {
                     _errorLogged = true;
-                    BetterUniversalScalingMod.Log.Error("Gesture handling failed, falling back to the game's gesture (logged once): " + e);
+                    SuperUniversalScalingMod.Log.Error("Gesture handling failed, falling back to the game's gesture (logged once): " + e);
                 }
                 return true;
             }
@@ -82,7 +41,7 @@ namespace Astro.BetterUniversalScaling
     internal static class GestureScaler
     {
         private const string HudCategory = "(Local) Client";
-        private const string HudId = "BetterUniversalScaling.Copy";
+        private const string HudId = "SuperUniversalScaling.VR";
 
         // Hands count as "stacked" when the line between them is within 35 degrees of vertical, and as side by side
         // again once it is more than 55 degrees from vertical (the gap stops it flickering at the boundary).
@@ -117,7 +76,7 @@ namespace Astro.BetterUniversalScaling
                 return;
             }
 
-            if (BetterUniversalScalingMod.CopyGesture.Value && ScalingPaused(distance, leftHand, rightHand))
+            if (VrSettings.CopyGesture.Value && ScalingPaused(distance, leftHand, rightHand))
             {
                 // Height is frozen while the hands are stacked or on their way there / back.
                 float shown = _stacked && _shownHeight > 0f ? _shownHeight : PlayerSetup.Instance.DesiredHeight;
@@ -215,7 +174,7 @@ namespace Astro.BetterUniversalScaling
             if (cam == null || CVRPlayerManager.Instance == null) return null;
             Vector3 eye = cam.transform.position;
             Vector3 forward = cam.transform.forward;
-            float maxAngle = Mathf.Clamp(BetterUniversalScalingMod.GazeAngle.Value, 2f, 45f);
+            float maxAngle = Mathf.Clamp(VrSettings.GazeAngle.Value, 2f, 45f);
             int blockMask = Physics.DefaultRaycastLayers & ~((1 << CVRLayers.PlayerLocal) | (1 << CVRLayers.PlayerClone)
                             | (1 << CVRLayers.PlayerNetwork) | (1 << CVRLayers.UI) | (1 << CVRLayers.UIInternal)
                             | (1 << CVRLayers.MirrorReflection));
@@ -243,7 +202,7 @@ namespace Astro.BetterUniversalScaling
         {
             min = UniversalScaling.HeightMinimum;
             max = Mathf.Max(min, UniversalScaling.HeightMaximum);
-            if (!BetterUniversalScalingMod.ExtendedLimits.Value) return;
+            if (!VrSettings.ExtendedLimits.Value) return;
             if (min <= UniversalScaling.UserMinHeight) min = UniversalScaling.AbsoluteMinHeight;
             if (max >= UniversalScaling.UserMaxHeight) max = UniversalScaling.AbsoluteMaxHeight;
         }
@@ -256,7 +215,7 @@ namespace Astro.BetterUniversalScaling
             float max = Mathf.Max(min, UniversalScaling.HeightMaximum);
             bool standard = meters >= min && meters <= max;
             return UniversalScaling.TrySetHeight(meters,
-                standard || !BetterUniversalScalingMod.ExtendedLimits.Value ? HeightSource.User : HeightSource.External);
+                standard || !VrSettings.ExtendedLimits.Value ? HeightSource.User : HeightSource.External);
         }
 
         // The game rounds gesture heights to whole centimetres; keep that above 20 cm, finer below so tiny heights still move.
@@ -269,7 +228,7 @@ namespace Astro.BetterUniversalScaling
 
         private static void Hud(string headline, string text)
         {
-            if (!BetterUniversalScalingMod.ShowHud.Value || CohtmlHud.Instance == null) return;
+            if (!VrSettings.ShowHud.Value || CohtmlHud.Instance == null) return;
             CohtmlHud.Instance.ViewDropTextImmediate(HudCategory, headline, text, HudId, false);
         }
     }

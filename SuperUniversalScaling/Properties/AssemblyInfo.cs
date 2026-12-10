@@ -1,19 +1,19 @@
 using System.Reflection;
-using Astro.DesktopScaling;
-using Astro.DesktopScaling.Properties;
+using Astro.SuperUniversalScaling;
+using Astro.SuperUniversalScaling.Properties;
 using MelonLoader;
 
 
 [assembly: AssemblyVersion(AssemblyInfoParams.Version)]
 [assembly: AssemblyFileVersion(AssemblyInfoParams.Version)]
 [assembly: AssemblyInformationalVersion(AssemblyInfoParams.Version)]
-[assembly: AssemblyTitle(nameof(Astro.DesktopScaling))]
+[assembly: AssemblyTitle(nameof(Astro.SuperUniversalScaling))]
 [assembly: AssemblyCompany(AssemblyInfoParams.Author)]
-[assembly: AssemblyProduct(nameof(Astro.DesktopScaling))]
+[assembly: AssemblyProduct(nameof(Astro.SuperUniversalScaling))]
 
 [assembly: MelonInfo(
-    typeof(DesktopScalingMod),
-    nameof(Astro.DesktopScaling),
+    typeof(SuperUniversalScalingMod),
+    nameof(Astro.SuperUniversalScaling),
     AssemblyInfoParams.Version,
     AssemblyInfoParams.Author,
     downloadLink: "https://github.com/AstroDogeDX/Astro_CVR_Mods"
@@ -25,9 +25,15 @@ using MelonLoader;
 [assembly: MelonAuthorColor(255, 255, 127, 127)]
 [assembly: HarmonyDontPatchAll]
 
-namespace Astro.DesktopScaling.Properties;
+// Lets Mono skip member access checks so the mod can use UniversalScaling's private gesture state.
+// Without it the game throws FieldAccessException on the first gesture.
+#pragma warning disable SYSLIB0003, CS0618
+[assembly: System.Security.Permissions.SecurityPermission(System.Security.Permissions.SecurityAction.RequestMinimum, SkipVerification = true)]
+#pragma warning restore SYSLIB0003, CS0618
+
+namespace Astro.SuperUniversalScaling.Properties;
 internal static class AssemblyInfoParams
 {
-    public const string Version = "1.3.0";
+    public const string Version = "1.0.0";
     public const string Author = "AstroDoge";
 }
