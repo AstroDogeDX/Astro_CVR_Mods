@@ -4,32 +4,14 @@ A collection of small, random mods made by AstroDoge.
 
 ---
 
-## [ScrollZoom](ScrollZoom) (obsolete)
+## [SuperUniversalScaling](SuperUniversalScaling)
 
-> **Obsolete:** ChilloutVR now does this natively, so this mod is no longer needed or maintained.
+*Better height controls for desktop and VR, using the game's Universal Scaling.*
 
-*A rather simple mod to control zoom level on desktop using the scroll wheel!*
-
-Additional options include switching from 'hold' to 'toggle' for zooming, the maximum zoom distance and amount of zoom per wheel turn.
-Current zoom level is passed to CVR's parameter stream as `Zoom Factor` - so could be used to drive animations via Motion Time!
-
----
-
-## [TurnKeys](TurnKeys)
-
-*A super niche mod to turn using the keyboard in desktop mode.*
-
-You can now turn using Q/E without needing to touch the mouse and... that's all!
-
----
-
-## [BringMeBoost](BringMeBoost) (obsolete)
-
-> **Obsolete:** ChilloutVR now does this natively, so this mod is no longer needed or maintained.
-
-*A quick 'n' dirty fix for missing a missing input.*
-
-Adds the missing VR input for `Input Car Boost` making the parameter stream actually useful.
+On desktop, Shift + Scroll changes your height, and Shift + Middle Click on a player copies their height (or resets
+yours when there's nobody there). Hold Ctrl to click players with the mouse pointer instead of aiming. In VR, turn your
+hands so one is above the other during the scaling gesture to copy the height of the player you're looking at, or to
+reset your own with nobody in view. Both have an optional setting to go past the normal height limits.
 
 ---
 
@@ -42,14 +24,32 @@ setting (the one for grabbing objects) instead!
 
 ---
 
-## [SuperUniversalScaling](SuperUniversalScaling)
+## [TurnKeys](TurnKeys)
 
-*Better height controls for desktop and VR, using the game's Universal Scaling.*
+*A super niche mod to turn using the keyboard in desktop mode.*
 
-On desktop, Shift + Scroll changes your height, and Shift + Middle Click on a player copies their height (or resets
-yours when there's nobody there). Hold Ctrl to click players with the mouse pointer instead of aiming. In VR, turn your
-hands so one is above the other during the scaling gesture to copy the height of the player you're looking at, or to
-reset your own with nobody in view. Both have an optional setting to go past the normal height limits.
+You can now turn using Q/E without needing to touch the mouse and... that's all!
+
+---
+
+## [ScrollZoom](ScrollZoom) (obsolete)
+
+> **Obsolete:** ChilloutVR now does this natively, so this mod is no longer needed or maintained.
+
+*A rather simple mod to control zoom level on desktop using the scroll wheel!*
+
+Additional options include switching from 'hold' to 'toggle' for zooming, the maximum zoom distance and amount of zoom per wheel turn.
+Current zoom level is passed to CVR's parameter stream as `Zoom Factor` - so could be used to drive animations via Motion Time!
+
+---
+
+## [BringMeBoost](BringMeBoost) (obsolete)
+
+> **Obsolete:** ChilloutVR now does this natively, so this mod is no longer needed or maintained.
+
+*A quick 'n' dirty fix for missing a missing input.*
+
+Adds the missing VR input for `Input Car Boost` making the parameter stream actually useful.
 
 ---
 
