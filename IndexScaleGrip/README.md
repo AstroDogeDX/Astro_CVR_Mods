@@ -25,6 +25,6 @@ There is nothing to configure in this mod. Lower the game's Index Grip Strength 
 > ---
 > ⚠️ **Notice!**  
 >
-> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with ABI!
+> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with the ChilloutVR team!
 >
 > -------

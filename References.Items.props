@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
     <ItemGroup>
         <Reference Include="0Harmony">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\0Harmony.dll</HintPath>
@@ -12,16 +12,16 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Mono.Cecil.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="_AVProVideo.Extensions.VideoPlayer">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\_AVProVideo.Extensions.VideoPlayer.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="Assembly-CSharp-firstpass">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Assembly-CSharp-firstpass.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Assembly-CSharp">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Assembly-CSharp.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Aura2_Core">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Aura2_Core.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="AVProVideo.Extensions.Timeline">
@@ -60,10 +60,6 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Boxophobic.Utils.Scripts.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Cinemachine">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Cinemachine.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
         <Reference Include="cohtml.Net">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\cohtml.Net.dll</HintPath>
             <Private>False</Private>
@@ -76,16 +72,32 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Cohtml.Runtime.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="com.dogu.gamium.engine.unity.runtime">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\com.dogu.gamium.engine.unity.runtime.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="com.dogu.gamium.engine.unity.runtime.protocol">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\com.dogu.gamium.engine.unity.runtime.protocol.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="Crc32.NET">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Crc32.NET.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="DarkRift.Client">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\DarkRift.Client.dll</HintPath>
+        <Reference Include="CVR.Wasmtime">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\CVR.Wasmtime.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="DarkRift">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\DarkRift.dll</HintPath>
+        <Reference Include="CVRLogger">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\CVRLogger.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Discord.Sdk">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Discord.Sdk.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="dotmore">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\dotmore.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="ECM2">
@@ -100,8 +112,16 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\ECM2.Walkthrough.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="EmbedIO">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\EmbedIO.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="endel.nativewebsocket">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\endel.nativewebsocket.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="ENet">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\ENet.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="FMODUnity">
@@ -110,6 +130,14 @@
         </Reference>
         <Reference Include="FMODUnityResonance">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\FMODUnityResonance.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="GameCommon">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\GameCommon.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Hacks">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Hacks.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="ICSharpCode.SharpZipLib">
@@ -124,6 +152,10 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\LibVLCSharp.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="LucHeart.CoreOSC">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\LucHeart.CoreOSC.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="MagicaCloth">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\MagicaCloth.dll</HintPath>
             <Private>False</Private>
@@ -132,12 +164,36 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\MagicaClothV2.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="MeaMod.DNS">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\MeaMod.DNS.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="MeshBakerCore">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\MeshBakerCore.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="Meta.XR.BuildingBlocks.AIBlocks">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Meta.XR.BuildingBlocks.AIBlocks.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="Meta.XR.BuildingBlocks">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Meta.XR.BuildingBlocks.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Meta.XR.EnvironmentDepth">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Meta.XR.EnvironmentDepth.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Meta.XR.ImmersiveDebugger">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Meta.XR.ImmersiveDebugger.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Meta.XR.ImmersiveDebugger.Interface">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Meta.XR.ImmersiveDebugger.Interface.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Meta.XR.MultiplayerBlocks.Shared">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Meta.XR.MultiplayerBlocks.Shared.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Mono.Security">
@@ -156,8 +212,8 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\MTJobSystem.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="NewBlood.EngineInternals">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\NewBlood.EngineInternals.dll</HintPath>
+        <Reference Include="NETOpus">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\NETOpus.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Newtonsoft.Json">
@@ -166,6 +222,10 @@
         </Reference>
         <Reference Include="NicoKuroKusagi">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\NicoKuroKusagi.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Nobi.UiRoundedCorners">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Nobi.UiRoundedCorners.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Oculus.LipSync">
@@ -180,8 +240,24 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Oculus.VR.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="OSCQuery">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\OSCQuery.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="PICO.Platform">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\PICO.Platform.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Pico.Spatializer">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Pico.Spatializer.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Pico.Spatializer.Example">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Pico.Spatializer.Example.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="PICO.TobSupport">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\PICO.TobSupport.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="PWCommon3DLL">
@@ -192,28 +268,36 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\SALSA-LipSync.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="SALSA">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\SALSA.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
         <Reference Include="ShapesRuntime">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\ShapesRuntime.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="StbImageSharp">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\StbImageSharp.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="SteamAudioUnity">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\SteamAudioUnity.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="SteamVR">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\SteamVR.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
         <Reference Include="SteamVR_Actions">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\SteamVR_Actions.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="SteamVR">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\SteamVR.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Swan.Lite">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Swan.Lite.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="System.Buffers">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\System.Buffers.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="System.Collections.Immutable">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\System.Collections.Immutable.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="System.ComponentModel.Composition">
@@ -320,6 +404,10 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\TobiiXRSDK.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="UIBuilder">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UIBuilder.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="UniTask.Addressables">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UniTask.Addressables.dll</HintPath>
             <Private>False</Private>
@@ -340,12 +428,12 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UniTask.TextMeshPro.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.AI.Navigation">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.AI.Navigation.dll</HintPath>
+        <Reference Include="Unity.2D.Common.Runtime">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.2D.Common.Runtime.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.Analytics.DataPrivacy">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Analytics.DataPrivacy.dll</HintPath>
+        <Reference Include="Unity.AI.Navigation">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.AI.Navigation.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Unity.Burst">
@@ -354,6 +442,10 @@
         </Reference>
         <Reference Include="Unity.Burst.Unsafe">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Burst.Unsafe.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Unity.Cinemachine">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Cinemachine.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Unity.Collections">
@@ -380,20 +472,28 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Entities.Hybrid.HybridComponents.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="Unity.Entities.UI">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Entities.UI.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="Unity.InputSystem">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.InputSystem.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Unity.InputSystem.ForUI">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.InputSystem.ForUI.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Unity.InternalAPIEngineBridge.001">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.InternalAPIEngineBridge.001.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Unity.InternalAPIEngineBridge.002">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.InternalAPIEngineBridge.002.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.InternalAPIEngineBridge.003">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.InternalAPIEngineBridge.003.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.InternalAPIEngineBridge.012">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.InternalAPIEngineBridge.012.dll</HintPath>
+        <Reference Include="Unity.InternalAPIEngineBridge.004">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.InternalAPIEngineBridge.004.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Unity.Jobs">
@@ -412,8 +512,8 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Mathematics.Extensions.Hybrid.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.Platforms.Common">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Platforms.Common.dll</HintPath>
+        <Reference Include="Unity.Multiplayer.Center.Common">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Multiplayer.Center.Common.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Unity.Polybrush">
@@ -448,24 +548,20 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Profiling.Core.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.Properties">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Properties.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Properties.Reflection">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Properties.Reflection.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Properties.UI">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Properties.UI.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
         <Reference Include="Unity.RenderPipelines.Core.Runtime">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.RenderPipelines.Core.Runtime.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="Unity.RenderPipelines.Core.Runtime.Shared">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.RenderPipelines.Core.Runtime.Shared.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="Unity.RenderPipelines.Core.ShaderLibrary">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.RenderPipelines.Core.ShaderLibrary.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Unity.RenderPipelines.GPUDriven.Runtime">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.RenderPipelines.GPUDriven.Runtime.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary">
@@ -484,60 +580,8 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Serialization.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.Services.Analytics">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Analytics.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Authentication">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Authentication.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Analytics">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Analytics.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Configuration">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Configuration.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Device">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Device.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Environments">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Environments.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Environments.Internal">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Environments.Internal.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Internal">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Internal.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Networking">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Networking.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Registration">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Registration.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Scheduler">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Scheduler.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Telemetry">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Telemetry.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Unity.Services.Core.Threading">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Services.Core.Threading.dll</HintPath>
+        <Reference Include="Unity.Splines">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Splines.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Unity.TextMeshPro">
@@ -556,6 +600,10 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.Transforms.Hybrid.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="Unity.UnifiedRayTracing.Runtime">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.UnifiedRayTracing.Runtime.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="Unity.VectorGraphics">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.VectorGraphics.dll</HintPath>
             <Private>False</Private>
@@ -572,12 +620,16 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.Hands.Samples.VisualizerSample.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="Unity.XR.Interaction.Toolkit">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.Interaction.Toolkit.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="Unity.XR.Management">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.Management.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.XR.Oculus">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.Oculus.dll</HintPath>
+        <Reference Include="Unity.XR.MockHMD">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.MockHMD.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="Unity.XR.OpenVR">
@@ -604,24 +656,32 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.OpenXR.Features.OculusQuestSupport.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.XR.OpenXR.Features.PICOSupport">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.OpenXR.Features.PICOSupport.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
         <Reference Include="Unity.XR.OpenXR.Features.RuntimeDebugger">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.OpenXR.Features.RuntimeDebugger.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="Unity.XR.OpenXRPico">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.OpenXRPico.dll</HintPath>
+        <Reference Include="Unity.XR.OpenXR.TestTooling">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.OpenXR.TestTooling.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Unity.XR.PICO">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Unity.XR.PICO.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.AccessibilityModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.AccessibilityModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="UnityEngine.AdaptivePerformanceModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.AdaptivePerformanceModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="UnityEngine.AIModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.AIModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.AMDModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.AMDModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.AndroidJNIModule">
@@ -656,6 +716,10 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.ClusterRendererModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="UnityEngine.ContentLoadModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.ContentLoadModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="UnityEngine.CoreModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.CoreModule.dll</HintPath>
             <Private>False</Private>
@@ -684,12 +748,28 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.GIModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="UnityEngine.GraphicsStateCollectionSerializerModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.GraphicsStateCollectionSerializerModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="UnityEngine.GridModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.GridModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="UnityEngine.HierarchyCoreModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.HierarchyCoreModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.HierarchyModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.HierarchyModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="UnityEngine.HotReloadModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.HotReloadModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.IdentifiersModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.IdentifiersModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.ImageConversionModule">
@@ -700,6 +780,10 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.IMGUIModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="UnityEngine.InputForUIModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.InputForUIModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="UnityEngine.InputLegacyModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.InputLegacyModule.dll</HintPath>
             <Private>False</Private>
@@ -708,12 +792,24 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.InputModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="UnityEngine.InsightsModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.InsightsModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="UnityEngine.JSONSerializeModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.JSONSerializeModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.LocalizationModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.LocalizationModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.MarshallingModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.MarshallingModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.MultiplayerModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.MultiplayerModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.NVIDIAModule">
@@ -732,12 +828,20 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.Physics2DModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
+        <Reference Include="UnityEngine.PhysicsBackendPhysXModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.PhysicsBackendPhysXModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
         <Reference Include="UnityEngine.PhysicsModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.PhysicsModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="UnityEngine.ProfilerModule">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.ProfilerModule.dll</HintPath>
+        <Reference Include="UnityEngine.PropertiesModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.PropertiesModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.RenderAs2DModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.RenderAs2DModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule">
@@ -746,6 +850,14 @@
         </Reference>
         <Reference Include="UnityEngine.ScreenCaptureModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.ScreenCaptureModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.ShaderRuntimeModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.ShaderRuntimeModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.ShaderVariantAnalyticsModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.ShaderVariantAnalyticsModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.SharedInternalsModule">
@@ -812,20 +924,12 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UIElementsModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="UnityEngine.UIElementsNativeModule">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UIElementsNativeModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
         <Reference Include="UnityEngine.UIModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UIModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.UmbraModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UmbraModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="UnityEngine.UNETModule">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UNETModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.UnityAnalyticsCommonModule">
@@ -840,12 +944,12 @@
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UnityConnectModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="UnityEngine.UnityCurlModule">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UnityCurlModule.dll</HintPath>
+        <Reference Include="UnityEngine.UnityConsentModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UnityConsentModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
-        <Reference Include="UnityEngine.UnityTestProtocolModule">
-            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UnityTestProtocolModule.dll</HintPath>
+        <Reference Include="UnityEngine.UnityCurlModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UnityCurlModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.UnityWebRequestAssetBundleModule">
@@ -866,6 +970,10 @@
         </Reference>
         <Reference Include="UnityEngine.UnityWebRequestWWWModule">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.UnityWebRequestWWWModule.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityEngine.VectorGraphicsModule">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\UnityEngine.VectorGraphicsModule.dll</HintPath>
             <Private>False</Private>
         </Reference>
         <Reference Include="UnityEngine.VehiclesModule">
@@ -902,6 +1010,30 @@
         </Reference>
         <Reference Include="Valve.Newtonsoft.Json">
             <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\Valve.Newtonsoft.Json.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="VLCUnity.Demos">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\VLCUnity.Demos.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="VLCUnity">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\VLCUnity.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="WasmScripting.UnsafeUtils">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\WasmScripting.UnsafeUtils.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="ZLinq">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\ZLinq.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="ZLinq.Unity">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\ZLinq.Unity.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="ZLinq.Unity.UnityCollectoins">
+            <HintPath>$(MsBuildThisFileDirectory)\.ManagedLibs\ZLinq.Unity.UnityCollectoins.dll</HintPath>
             <Private>False</Private>
         </Reference>
     </ItemGroup>

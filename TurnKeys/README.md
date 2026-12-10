@@ -20,6 +20,6 @@ How much per frame you turn. Higher number means faster turning.
 > ---
 > ⚠️ **Notice!**  
 >
-> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with ABI!
+> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with the ChilloutVR team!
 >
 > ---

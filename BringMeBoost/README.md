@@ -1,5 +1,7 @@
 ﻿# BringMeBoost
 
+> **Obsolete:** ChilloutVR now does this natively, so this mod is no longer needed or maintained.
+
 ### A dirty fix for missing Input Car Boost controls
 
 Fixes the missing input check so the `Input Car Boost` CCK Parameter Stream value actually f*cking works.
@@ -18,6 +20,6 @@ Fixes the missing input check so the `Input Car Boost` CCK Parameter Stream valu
 > ---
 > ⚠️ **Notice!**  
 >
-> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with ABI!
+> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with the ChilloutVR team!
 >
 > ---

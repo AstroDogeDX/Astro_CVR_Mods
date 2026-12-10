@@ -1,5 +1,7 @@
 ﻿# ScrollZoom
 
+> **Obsolete:** ChilloutVR now does this natively, so this mod is no longer needed or maintained.
+
 ### A simple adjustable zoom mod for desktop users!
 
 Enables the ability to adjust your zoom level by rolling your scroll wheel up/down!
@@ -37,6 +39,6 @@ The amount per scroll wheel turn you zoom in/out. (Actual value decreases the cl
 > ---
 > ⚠️ **Notice!**  
 >
-> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with ABI!
+> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with the ChilloutVR team!
 >
 > ---

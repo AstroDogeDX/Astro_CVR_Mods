@@ -4,7 +4,9 @@ A collection of small, random mods made by AstroDoge.
 
 ---
 
-## [ScrollZoom](ScrollZoom)
+## [ScrollZoom](ScrollZoom) (obsolete)
+
+> **Obsolete:** ChilloutVR now does this natively, so this mod is no longer needed or maintained.
 
 *A rather simple mod to control zoom level on desktop using the scroll wheel!*
 
@@ -21,7 +23,9 @@ You can now turn using Q/E without needing to touch the mouse and... that's all!
 
 ---
 
-## [BringMeBoost](BringMeBoost)
+## [BringMeBoost](BringMeBoost) (obsolete)
+
+> **Obsolete:** ChilloutVR now does this natively, so this mod is no longer needed or maintained.
 
 *A quick 'n' dirty fix for missing a missing input.*
 
@@ -35,6 +39,25 @@ Adds the missing VR input for `Input Car Boost` making the parameter stream actu
 
 The scaling gesture needs a very hard squeeze on Index controllers. This makes it use the game's own Index grip strength
 setting (the one for grabbing objects) instead!
+
+---
+
+## [DesktopScaling](DesktopScaling)
+
+*Change your height in desktop mode with Shift + Scroll.*
+
+Uses the game's Universal Scaling, so world rules still apply. Shift + Middle Click on a player copies their height (or
+resets yours when there's nobody there), and holding Ctrl lets you click players with the mouse pointer instead of
+aiming. There's an optional setting to go past the normal height limits.
+
+---
+
+## [BetterUniversalScaling](BetterUniversalScaling)
+
+*The VR scaling gesture, plus quick height copying.*
+
+While holding the scaling gesture, turn your hands so one is above the other to copy the height of the player you're
+looking at, or to reset your own when there's nobody in view. Also has the optional extended height limits.
 
 ---
 
@@ -83,12 +106,12 @@ shell window opened, you need to close and open again, so it refreshes the Envir
 
 # Disclosure  
 
-Here is the block of text where I tell you this mod is not affiliated or endorsed by ABI.
+Here is the block of text where I tell you this mod is not affiliated with or endorsed by the ChilloutVR team.
 
-https://documentation.abinteractive.net/official/legal/tos/#7-modding-our-games
+https://docs.chilloutvr.net/official/legal/tos/#7-modding-our-games
 
-> This mod is an independent creation and is not affiliated with, supported by or approved by Alpha Blend Interactive. 
+> This mod is an independent creation and is not affiliated with, supported by or approved by the ChilloutVR team. 
 
 > Use of this mod is done so at the user's own risk and the creator cannot be held responsible for any issues arising from its use.
 
-> To the best of my knowledge, I have adhered to the Modding Guidelines established by Alpha Blend Interactive.
+> To the best of my knowledge, I have adhered to the Modding Guidelines established by the ChilloutVR team.
