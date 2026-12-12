@@ -15,6 +15,15 @@ reset your own with nobody in view. Both have an optional setting to go past the
 
 ---
 
+## [SuperPersonalPen](SuperPersonalPen)
+
+*Quicker ways to clear or undo your Personal Pen drawing.*
+
+Turning the pen off clears your drawing. In VR, pointing your other hand at the pen you're holding and pulling the
+trigger clears it too, and shaking the pen back and forth undoes your last stroke.
+
+---
+
 ## [IndexScaleGrip](IndexScaleGrip)
 
 *Makes the Universal Scaling gesture easier on Valve Index controllers.*

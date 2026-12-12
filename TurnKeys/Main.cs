@@ -26,7 +26,7 @@ public class TurnKeys : MelonMod
         public static TurnKeys __TurnKeys;
 
         [HarmonyPostfix]
-        [HarmonyPatch(typeof(CVRInputModule_Keyboard), nameof(CVRInputModule_Keyboard.UpdateInput))]
+        [HarmonyPatch(typeof(CVRInputModule_Keyboard), nameof(CVRInputModule_Keyboard.Update_Look))]
         public static void after_CVRInputModule_Keyboard(CVRInputModule_Keyboard __instance)
         {
             if (Input.GetKey(KeyCode.Q))

@@ -1,0 +1,83 @@
+# SuperPersonalPen
+
+### Quicker ways to clear or undo your Personal Pen drawing.
+
+Normally, clearing your drawing means opening the quick menu and pressing *Clear Pen*. This mod adds faster ways:
+
++ **Clear when the pen is turned off:** however you put the pen away (the quick menu toggle, the throw-away gesture,
+  walking away from it, changing worlds), your drawing goes with it.
++ **Click your pen to clear (VR):** while holding the pen, point your other hand's ray at it and pull the trigger.
+  Your drawing is cleared. Normally that trigger would pull the pen into your other hand; passing it over with grip or
+  by touch still works. Other players' pens are left alone.
++ **Shake to undo (VR):** while holding the pen (and not drawing), shake it quickly back and forth, like loosening
+  the ink. That undoes your last stroke, the same as the quick menu's *Undo Segment*.
+
+Clearing only affects your own drawing, the same as a single click on *Clear Pen*.
+
++ **Pen juggling (VR, off by default):** a silly bonus game. Throw your pen away, and while it's still tumbling, summon
+  it back with the point gesture. It comes back still spinning with its momentum, and the throw's poof timer starts
+  over, so you can keep it going. Each summon scores a point, shown in a HUD message. Catch the pen or let it poof to
+  end the round, and your score is compared with your best. Turn it on with `PenJuggle`. It needs the game's gesture
+  summon for the pen turned on.
++ **Dip-to-colour palette (VR):** while you hold the pen, a small palette floats above your other hand, like a
+  painter's palette. Dip the pen tip into it:
+  + **Colours:** the big area is a rainbow from dark (bottom) to pastel (top), and the bottom left has greys. Drag
+    around to fine-tune. The border shows your current colour.
+  + **Thickness:** the wedge on the right sets the stroke thickness, thin at the bottom, thick at the top. The pink
+    marker shows the current thickness.
+  + **Rainbow strokes:** the striped swatch at the bottom makes your strokes cycle through the rainbow as you draw.
+    Everyone sees the rainbow. Dip any colour to go back to a single colour.
+  + **Player colour:** the swatch at the bottom right goes back to the game's default of matching your player colour.
+
+  Changes work the same as the game's own pen settings, so everyone sees them. The palette has no collider, so it never
+  blocks your rays or grabbing. It's on by default; turn it off with `Palette`.
+
+#### Shake to undo
+
+A shake is a few fast flicks that keep changing direction, around roughly the same axis, either twisting the pen or
+wagging its tip. The pen's rotation is measured relative to you, so turning and walking around don't count. Normal
+pointing and drawing are too slow, or don't reverse often enough, to trigger it. Nothing is detected while you're
+drawing, just after you pick the pen up, or with the pen menu open. After an undo it waits a second (`ShakeCooldown`)
+before it will detect another shake. Lower it to undo several strokes faster by shaking repeatedly.
+
+If it triggers by accident, raise `ShakeSpeed` or `ShakeCount`. If it's hard to trigger, lower them. Turning on
+`DebugShake` logs every flick it sees, with its speed, angle and timing, to the MelonLoader console. That makes it easy
+to see how close your shakes get.
+
+---
+
+## MelonPrefs (`SuperPersonalPen`)
+
++ `ClearOnPenOff`: clear your drawing when the pen is turned off.
++ `ClickPenClears`: pointing your other hand at the pen you're holding and pulling the trigger clears your drawing.
+  Off means the game's behaviour.
++ `ShakeToUndo`: turn shake to undo on or off.
++ `ShakeSpeed`: how fast each flick has to turn the pen, from 200 to 1000 degrees per second (400 by default).
++ `ShakeCount`: how many times the shake has to change direction, from 2 to 8 (3 by default, so left, right, left,
+  right).
++ `ShakeCooldown`: how long to wait after a shake undo before another shake can undo, from 0 to 3 seconds (1 by
+  default).
++ `ShowHud`: show a HUD message when your drawing is cleared or a stroke is undone.
++ `Haptics`: buzz the hand holding the pen when your drawing is cleared or a stroke is undone.
++ `DebugShake`: log what the shake detector sees, for tuning.
++ `PenJuggle`: the pen juggling bonus game (off by default). Its HUD messages show even with `ShowHud` off.
++ `JuggleBest`: your best juggling score. Set it to 0 to reset it.
++ `Palette`: the dip-to-colour palette on your other hand (on by default).
++ `PaletteSize`: how wide the palette is, in metres at normal avatar scale, from 0.05 to 0.4 (0.12 by default).
++ `PaletteHeight`, `PaletteForward`: where the palette floats relative to your other hand, in metres at normal avatar
+  scale (0.1 above and 0.03 in front by default).
++ `PaletteColor`: the last colour you dipped, as `#RRGGBB`, or `rainbow`. Empty means the pen follows your player
+  colour.
++ `RainbowLength`: with rainbow strokes, how far the pen tip travels for one full trip through the rainbow, in metres
+  at normal avatar scale (0.5 by default).
+
+---
+
+# Disclosure  
+
+> ---
+> ⚠️ **Notice!**  
+>
+> This mod's developer(s) and the mod itself, along with the respective mod loaders, have no affiliation with the ChilloutVR team!
+>
+> -------

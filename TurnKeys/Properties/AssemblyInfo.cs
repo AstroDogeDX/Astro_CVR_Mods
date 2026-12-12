@@ -18,7 +18,7 @@ using MelonLoader;
     AssemblyInfoParams.Author,
     downloadLink: "https://github.com/AstroDogeDX/Astro_CVR_Mods"
 )]
-[assembly: MelonGame("", "ChilloutVR")]
+[assembly: MelonGame("ChilloutVR", "ChilloutVR")]
 [assembly: MelonPlatform(MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X64)]
 [assembly: MelonPlatformDomain(MelonPlatformDomainAttribute.CompatibleDomains.MONO)]
 [assembly: MelonColor(255, 249, 190, 124)]
@@ -27,6 +27,6 @@ using MelonLoader;
 namespace Astro.TurnKeys.Properties;
 internal static class AssemblyInfoParams
 {
-    public const string Version = "1.0.1";
+    public const string Version = "1.0.2";
     public const string Author = "AstroDoge";
 }

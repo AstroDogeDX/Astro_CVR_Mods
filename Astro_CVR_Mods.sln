@@ -21,6 +21,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IndexScaleGrip", "IndexScal
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SuperUniversalScaling", "SuperUniversalScaling\SuperUniversalScaling.csproj", "{031F6C17-72A2-4C8C-AB74-7290A899DA22}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SuperPersonalPen", "SuperPersonalPen\SuperPersonalPen.csproj", "{08410583-D65D-4B0D-AE38-7E41B25CD77C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -139,6 +141,18 @@ Global
 		{031F6C17-72A2-4C8C-AB74-7290A899DA22}.Release|x64.Build.0 = Release|Any CPU
 		{031F6C17-72A2-4C8C-AB74-7290A899DA22}.Release|x86.ActiveCfg = Release|Any CPU
 		{031F6C17-72A2-4C8C-AB74-7290A899DA22}.Release|x86.Build.0 = Release|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Debug|x64.Build.0 = Debug|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Debug|x86.Build.0 = Debug|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Release|x64.ActiveCfg = Release|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Release|x64.Build.0 = Release|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Release|x86.ActiveCfg = Release|Any CPU
+		{08410583-D65D-4B0D-AE38-7E41B25CD77C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
