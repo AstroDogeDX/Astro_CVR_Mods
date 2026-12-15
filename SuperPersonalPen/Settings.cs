@@ -21,6 +21,10 @@ namespace Astro.SuperPersonalPen
         internal static MelonPreferences_Entry<float> PaletteForward;
         internal static MelonPreferences_Entry<string> PaletteColor;
         internal static MelonPreferences_Entry<float> RainbowLength;
+        internal static MelonPreferences_Entry<string> Brush;
+        internal static MelonPreferences_Entry<float> SprayRadius;
+        internal static MelonPreferences_Entry<float> SprayDensity;
+        internal static MelonPreferences_Entry<float> DashLength;
 
         internal static void Create()
         {
@@ -59,6 +63,14 @@ namespace Astro.SuperPersonalPen
                 "The last colour you dipped, as #RRGGBB, or \"rainbow\". Empty = the pen follows your player colour (the game's default).");
             RainbowLength = cat.CreateEntry("RainbowLength", 0.5f, "Rainbow length (m)",
                 "With rainbow strokes, how far the pen tip travels for one full trip through the rainbow, in metres at normal scale (0.05 - 5).");
+            Brush = cat.CreateEntry("Brush", "Pen", "Brush",
+                "Pen (normal strokes), Spray (a spray can of tiny dots), Calligraphy (thick or thin depending on direction) or Dashed. Also pickable from the palette.");
+            SprayRadius = cat.CreateEntry("SprayRadius", 0.04f, "Spray radius (m)",
+                "How wide the spray brush sprays, in metres at normal scale (0.005 - 0.3).");
+            SprayDensity = cat.CreateEntry("SprayDensity", 80f, "Spray dots per second",
+                "How many dots the spray brush makes per second while you hold the trigger (5 - 300). Each dot uses 3 of your pen's ~131,000 trail points.");
+            DashLength = cat.CreateEntry("DashLength", 0.03f, "Dash length (m)",
+                "How long each dash of the dashed brush is, in metres at normal scale (0.005 - 0.5). The gaps are three quarters of that.");
         }
     }
 }

@@ -16,7 +16,8 @@ namespace Astro.SuperPersonalPen
     ///  - turning the pen off (any way: quick menu, throw-away gesture, walking away from it) clears your drawing;
     ///  - pointing the other hand at the pen you're holding and pulling the trigger clears your drawing;
     ///  - in VR, shaking the pen back and forth undoes the last stroke (see ShakeToUndo.cs).
-    /// Plus two optional VR extras: pen juggling (PenJuggle.cs) and a dip-to-colour palette (PenPalette.cs).
+    /// Plus two optional VR extras: pen juggling (PenJuggle.cs) and a dip-to-colour palette (PenPalette.cs)
+    /// with brushes (PenBrushes.cs).
     /// </summary>
     public sealed class SuperPersonalPenMod : MelonMod
     {
@@ -32,6 +33,7 @@ namespace Astro.SuperPersonalPen
             Patch(typeof(JuggleSummonPatch), "pen juggling (summon)");
             Patch(typeof(JuggleThrowTimerPatch), "pen juggling (throw timer)");
             Patch(typeof(PaletteSpawnPatch), "palette colour on pen spawn");
+            Patch(typeof(BrushDrawPatch), "brushes");
             try { PenPalette.Init(); }
             catch (Exception e) { Log.Error("Pen palette setup failed: " + e); }
             Log.Msg("Pen off clears your drawing, clicking your held pen with the other hand clears it, and shaking the pen (VR) undoes a stroke. Each can be turned off in the settings.");
@@ -47,6 +49,7 @@ namespace Astro.SuperPersonalPen
         {
             ShakeToUndo.Update();
             PenJuggle.Update();
+            PenBrushes.Update();
             PenPalette.Update();
         }
     }

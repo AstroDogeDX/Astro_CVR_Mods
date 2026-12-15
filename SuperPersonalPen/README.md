@@ -28,6 +28,13 @@ Clearing only affects your own drawing, the same as a single click on *Clear Pen
   + **Rainbow strokes:** the striped swatch at the bottom makes your strokes cycle through the rainbow as you draw.
     Everyone sees the rainbow. Dip any colour to go back to a single colour.
   + **Player colour:** the swatch at the bottom right goes back to the game's default of matching your player colour.
+  + **Brushes:** the bottom row picks a brush (a pink marker shows the current one):
+    + **Pen:** normal strokes.
+    + **Spray:** a spray can. Hold the trigger to spray tiny dots around the tip; they build up the longer you hold
+      it. Spray uses your colour (rainbow works too) and thickness, and undo removes a whole burst.
+    + **Calligraphy:** like a broad nib held at 45 degrees. Strokes going up and to the left or down and to the right
+      are thick, the other diagonal is thin.
+    + **Dashed:** a dashed line.
 
   Changes work the same as the game's own pen settings, so everyone sees them. The palette has no collider, so it never
   blocks your rays or grabbing. It's on by default; turn it off with `Palette`.
@@ -70,6 +77,11 @@ to see how close your shakes get.
   colour.
 + `RainbowLength`: with rainbow strokes, how far the pen tip travels for one full trip through the rainbow, in metres
   at normal avatar scale (0.5 by default).
++ `Brush`: `Pen`, `Spray`, `Calligraphy` or `Dashed`. Also pickable from the palette. Brushes also work on desktop.
++ `SprayRadius`: how wide the spray brush sprays, in metres at normal avatar scale (0.04 by default).
++ `SprayDensity`: spray dots per second (80 by default). Each dot uses 3 of the pen's roughly 131,000 trail points,
+  so spraying fills the pen's memory faster than drawing lines.
++ `DashLength`: how long each dash is, in metres at normal avatar scale (0.03 by default).
 
 ---
 
