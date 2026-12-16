@@ -17,10 +17,11 @@ reset your own with nobody in view. Both have an optional setting to go past the
 
 ## [SuperPersonalPen](SuperPersonalPen)
 
-*Quicker ways to clear or undo your Personal Pen drawing.*
+*Four brushes for desktop and VR, plus a floating colour palette and pen gestures in VR.*
 
-Turning the pen off clears your drawing. In VR, pointing your other hand at the pen you're holding and pulling the
-trigger clears it too, and shaking the pen back and forth undoes your last stroke.
+Draw with Pen, Spray, Calligraphy or Dashed. In VR, dip the pen into the palette above your other hand to change
+brushes, adjust thickness, paint rainbow strokes or sample colours from the world. Shake to undo or click the held
+pen to clear. By default, turning the pen off clears your drawing in both modes. There's also an optional VR juggling game.
 
 ---
 
