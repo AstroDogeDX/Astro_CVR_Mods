@@ -68,37 +68,54 @@ a little different from what you see.
 
 ---
 
-## MelonPrefs (`SuperPersonalPen`)
+## MelonPrefs
+
+Look for **Super Personal Pen** in your in-game preferences menu. Your existing settings carry over
+automatically the first time you use the grouped preferences.
+
+### General (`SuperPersonalPen_General`)
 
 + `ClearOnPenOff`: clear your drawing when the pen is turned off.
 + `ClickPenClears`: pointing your other hand at the pen you're holding and pulling the trigger clears your drawing.
   Off means the game's behaviour.
++ `ShowHud`: show a HUD message when your drawing is cleared or a stroke is undone.
++ `Haptics`: buzz the hand holding the pen when your drawing is cleared or a stroke is undone.
+
+### Brushes (`SuperPersonalPen_Brushes`)
+
++ `Brush`: `Pen`, `Spray`, `Calligraphy` or `Dashed`. Also pickable from the palette. Brushes also work on desktop.
++ `SprayRadius`: how wide the spray brush sprays, in metres at normal avatar scale (0.04 by default).
++ `SprayDensity`: spray dots per second (80 by default). Each dot uses 3 of the pen's roughly 131,000 trail points,
+  so spraying fills the pen's memory faster than drawing lines.
++ `DashLength`: how long each dash is, in metres at normal avatar scale (0.03 by default).
+
+### Palette (`SuperPersonalPen_Palette`)
+
++ `Palette`: the dip-to-colour palette on your other hand (on by default).
++ `PaletteSize`: how wide the palette is, in metres at normal avatar scale, from 0.05 to 0.4 (0.12 by default).
++ `PaletteHeight`, `PaletteForward`: where the palette floats relative to your other hand, in metres at normal avatar
+  scale (0.1 above and 0.03 in front by default).
++ `RainbowLength`: with rainbow strokes, how far the pen tip travels for one full trip through the rainbow, in metres
+  at normal avatar scale (0.5 by default).
++ `EyedropperOwnAvatar`: let the eyedropper pick colours from your own avatar (off by default, so it looks straight
+  past you).
++ `PaletteColor`: the last colour you dipped, as `#RRGGBB`, or `rainbow`. Empty means the pen follows your player
+  colour.
+
+### Shake to Undo (`SuperPersonalPen_Shake`)
+
 + `ShakeToUndo`: turn shake to undo on or off.
 + `ShakeSpeed`: how fast each flick has to turn the pen, from 200 to 1000 degrees per second (400 by default).
 + `ShakeCount`: how many times the shake has to change direction, from 2 to 8 (3 by default, so left, right, left,
   right).
 + `ShakeCooldown`: how long to wait after a shake undo before another shake can undo, from 0 to 3 seconds (1 by
   default).
-+ `ShowHud`: show a HUD message when your drawing is cleared or a stroke is undone.
-+ `Haptics`: buzz the hand holding the pen when your drawing is cleared or a stroke is undone.
 + `DebugShake`: log what the shake detector sees, for tuning.
+
+### Juggling (`SuperPersonalPen_Juggling`)
+
 + `PenJuggle`: the pen juggling bonus game (off by default). Its HUD messages show even with `ShowHud` off.
 + `JuggleBest`: your best juggling score. Set it to 0 to reset it.
-+ `Palette`: the dip-to-colour palette on your other hand (on by default).
-+ `PaletteSize`: how wide the palette is, in metres at normal avatar scale, from 0.05 to 0.4 (0.12 by default).
-+ `PaletteHeight`, `PaletteForward`: where the palette floats relative to your other hand, in metres at normal avatar
-  scale (0.1 above and 0.03 in front by default).
-+ `PaletteColor`: the last colour you dipped, as `#RRGGBB`, or `rainbow`. Empty means the pen follows your player
-  colour.
-+ `RainbowLength`: with rainbow strokes, how far the pen tip travels for one full trip through the rainbow, in metres
-  at normal avatar scale (0.5 by default).
-+ `Brush`: `Pen`, `Spray`, `Calligraphy` or `Dashed`. Also pickable from the palette. Brushes also work on desktop.
-+ `SprayRadius`: how wide the spray brush sprays, in metres at normal avatar scale (0.04 by default).
-+ `SprayDensity`: spray dots per second (80 by default). Each dot uses 3 of the pen's roughly 131,000 trail points,
-  so spraying fills the pen's memory faster than drawing lines.
-+ `DashLength`: how long each dash is, in metres at normal avatar scale (0.03 by default).
-+ `EyedropperOwnAvatar`: let the eyedropper pick colours from your own avatar (off by default, so it looks straight
-  past you).
 
 ---
 
