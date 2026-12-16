@@ -17,8 +17,9 @@ namespace Astro.SuperPersonalPen
     /// Layout (UV, y up):
     ///   top left   hue (left to right) by brightness (dark at the bottom, pastel at the top) spectrum
     ///   top right  thickness bar (thin at the bottom, thick at the top), with a marker at the current thickness
-    ///   middle     greys (black to white), a rainbow swatch (rainbow strokes) and your player colour swatch (go back
-    ///              to the game's default of following your player colour)
+    ///   middle     greys (black to white), the eyedropper (pick a colour from anything you can see, see
+    ///              PenEyedropper.cs), a rainbow swatch (rainbow strokes) and your player colour swatch (go back to
+    ///              the game's default of following your player colour)
     ///   bottom     brushes: pen, spray, calligraphy, dashed (see PenBrushes.cs), with a marker over the current one
     ///
     /// Rainbow strokes: every point of a pen stroke stores the trail colour at the moment it was drawn, so cycling the
@@ -40,7 +41,8 @@ namespace Astro.SuperPersonalPen
         private const float SpectrumRight = 0.84f;
         private const float ThickLeft = 0.88f;
         private static readonly Brush[] Brushes = { Brush.Pen, Brush.Spray, Brush.Calligraphy, Brush.Dashed };
-        private const float GreyRight = 0.56f;
+        private const float GreyRight = 0.4f;
+        private const float EyeLeft = 0.44f, EyeRight = 0.56f;
         private const float RainbowLeft = 0.6f, RainbowRight = 0.76f;
         private const float SwatchLeft = 0.8f;
 
@@ -48,12 +50,14 @@ namespace Astro.SuperPersonalPen
         private const float ApplyInterval = 0.1f;    // seconds between changes while dragging
         private const int TextureSize = 128;
 
-        private enum Area { None, Colour, Thickness, Rainbow, PlayerColour, Brush }
+        private enum Area { None, Colour, Thickness, Rainbow, PlayerColour, Brush, Eyedropper }
 
         private static GameObject _root;
         private static Transform _palette;
         private static Material _frameMat;
         private static Material _swatchMat;
+        private static Material _eyePreviewMat;
+        private static GameObject _eyePreview;
         private static Transform _thickMarker;
         private static Transform _brushMarker;
         private static bool _failed;
@@ -179,7 +183,11 @@ namespace Astro.SuperPersonalPen
             _palette.localScale = new Vector3(size, size * Aspect, size);
 
             TrailBuffer trail = PenTrailManager.Instance.GetOrCreateLocalPenTrail().TrailBuffer;
-            _frameMat.color = Rainbow ? Color.HSVToRGB(Mathf.Repeat(Time.unscaledTime * 0.25f, 1f), 1f, 1f) : trail.TrailColor;
+            _frameMat.color = PenEyedropper.Armed ? (PenEyedropper.Preview ?? Color.black)
+                : Rainbow ? Color.HSVToRGB(Mathf.Repeat(Time.unscaledTime * 0.25f, 1f), 1f, 1f) : trail.TrailColor;
+            bool showPreview = PenEyedropper.Armed && PenEyedropper.Preview.HasValue;
+            if (_eyePreview.activeSelf != showPreview) _eyePreview.SetActive(showPreview);
+            if (showPreview) _eyePreviewMat.color = PenEyedropper.Preview.Value;
             _swatchMat.color = PlayerColorsManager.CurrentColors.EmissionColor;
             float t = trail.ThicknessNormalized;
             _thickMarker.localPosition = new Vector3((ThickLeft + 1f) * 0.5f - 0.5f, MainBottom + (1f - MainBottom) * t - 0.5f, -0.004f);
@@ -187,6 +195,7 @@ namespace Astro.SuperPersonalPen
             _brushMarker.localPosition = new Vector3((Math.Max(brush, 0) + 0.5f) / Brushes.Length - 0.5f, (BrushTop + StripBottom) * 0.5f - 0.5f, -0.004f);
 
             Dip(pen, size);
+            PenEyedropper.Tick(pen, _root);
         }
 
         private static void Dip(PenController pen, float size)
@@ -205,6 +214,7 @@ namespace Astro.SuperPersonalPen
             _inside = true;
             _insideArea = area;
             _insideCell = cell;
+            if (entered && PenEyedropper.Armed && area != Area.Eyedropper && area != Area.None) PenEyedropper.Disarm();
 
             switch (area)
             {
@@ -235,6 +245,9 @@ namespace Astro.SuperPersonalPen
                 case Area.PlayerColour:
                     if (entered) UsePlayerColour();
                     return;
+                case Area.Eyedropper:
+                    if (entered) PenEyedropper.Toggle();
+                    return;
                 case Area.Brush:
                     if (entered && PenBrushes.Current != Brushes[cell])
                     {
@@ -260,6 +273,9 @@ namespace Astro.SuperPersonalPen
             _pendingColour = null;
             _pendingThickness = null;
         }
+
+        // A colour from the eyedropper.
+        internal static void ApplyPicked(Color c) => ApplyColour(c);
 
         private static void ApplyColour(Color c)
         {
@@ -303,6 +319,7 @@ namespace Astro.SuperPersonalPen
             if (v >= StripBottom && v <= StripTop)
             {
                 if (u <= GreyRight) return Area.Colour;
+                if (u >= EyeLeft && u <= EyeRight) return Area.Eyedropper;
                 if (u >= RainbowLeft && u <= RainbowRight) return Area.Rainbow;
                 if (u >= SwatchLeft) return Area.PlayerColour;
             }
@@ -354,6 +371,16 @@ namespace Astro.SuperPersonalPen
                 }
                 case Area.Brush:
                     return BrushIcon(u, v);
+                case Area.Eyedropper:
+                {
+                    // A crosshair: ring and centre dot.
+                    float half = (EyeRight - EyeLeft) * 0.5f;
+                    float x = (u - (EyeLeft + half)) / half;
+                    float y = (v - (StripBottom + StripTop) * 0.5f) * Aspect / half;
+                    float r = Mathf.Sqrt(x * x + y * y);
+                    bool ink = (r > 0.5f && r < 0.68f) || r < 0.16f || (r < 0.9f && r > 0.68f && (Mathf.Abs(x) < 0.07f || Mathf.Abs(y) < 0.07f));
+                    return ink ? new Color(0.92f, 0.92f, 0.92f, 1f) : new Color(0.16f, 0.16f, 0.16f, 1f);
+                }
                 default:
                     return gap;
             }
@@ -406,6 +433,7 @@ namespace Astro.SuperPersonalPen
         private static void Hide()
         {
             if (_root != null && _root.activeSelf) _root.SetActive(false);
+            if (PenEyedropper.Armed) PenEyedropper.Disarm();
             Leave();
         }
 
@@ -445,6 +473,10 @@ namespace Astro.SuperPersonalPen
             _swatchMat = new Material(shader) { mainTexture = Texture2D.whiteTexture, color = Color.white };
             Vector3 swatchCentre = new Vector3((SwatchLeft + 1f) * 0.5f - 0.5f, (StripBottom + StripTop) * 0.5f - 0.5f, -0.004f);
             Quad("Player colour", quad, _swatchMat, swatchCentre, new Vector3(1f - SwatchLeft, StripTop - StripBottom, 1f), 1);
+            _eyePreviewMat = new Material(shader) { mainTexture = Texture2D.whiteTexture, color = Color.white };
+            Vector3 eyeCentre = new Vector3((EyeLeft + EyeRight) * 0.5f - 0.5f, (StripBottom + StripTop) * 0.5f - 0.5f, -0.004f);
+            _eyePreview = Quad("Eyedropper preview", quad, _eyePreviewMat, eyeCentre, new Vector3(EyeRight - EyeLeft, StripTop - StripBottom, 1f), 1).gameObject;
+            _eyePreview.SetActive(false);
             var markerMat = new Material(shader) { mainTexture = Texture2D.whiteTexture, color = new Color(1f, 0.25f, 0.6f, 1f) };
             _thickMarker = Quad("Thickness marker", quad, markerMat, Vector3.zero, new Vector3((1f - ThickLeft) + 0.03f, 0.018f / Aspect, 1f), 2);
             _brushMarker = Quad("Brush marker", quad, markerMat, Vector3.zero, new Vector3(0.7f / Brushes.Length, 0.014f, 1f), 2);

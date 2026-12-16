@@ -25,6 +25,7 @@ namespace Astro.SuperPersonalPen
         internal static MelonPreferences_Entry<float> SprayRadius;
         internal static MelonPreferences_Entry<float> SprayDensity;
         internal static MelonPreferences_Entry<float> DashLength;
+        internal static MelonPreferences_Entry<bool> EyedropperOwnAvatar;
 
         internal static void Create()
         {
@@ -71,6 +72,8 @@ namespace Astro.SuperPersonalPen
                 "How many dots the spray brush makes per second while you hold the trigger (5 - 300). Each dot uses 3 of your pen's ~131,000 trail points.");
             DashLength = cat.CreateEntry("DashLength", 0.03f, "Dash length (m)",
                 "How long each dash of the dashed brush is, in metres at normal scale (0.005 - 0.5). The gaps are three quarters of that.");
+            EyedropperOwnAvatar = cat.CreateEntry("EyedropperOwnAvatar", false, "Eyedropper picks your own avatar",
+                "Let the eyedropper pick colours from your own avatar (your hands and body). Off: it looks straight past you.");
         }
     }
 }

@@ -28,6 +28,9 @@ Clearing only affects your own drawing, the same as a single click on *Clear Pen
   + **Rainbow strokes:** the striped swatch at the bottom makes your strokes cycle through the rainbow as you draw.
     Everyone sees the rainbow. Dip any colour to go back to a single colour.
   + **Player colour:** the swatch at the bottom right goes back to the game's default of matching your player colour.
+  + **Eyedropper:** dip the crosshair swatch, then hold the pen tip over anything you can see: the world, other
+    avatars, even the sky. The swatch and the palette border show a live preview. Pull the trigger to take that colour
+    (that press doesn't draw). Dip the crosshair again, or any other part of the palette, to cancel.
   + **Brushes:** the bottom row picks a brush (a pink marker shows the current one):
     + **Pen:** normal strokes.
     + **Spray:** a spray can. Hold the trigger to spray tiny dots around the tip; they build up the longer you hold
@@ -50,6 +53,18 @@ before it will detect another shake. Lower it to undo several strokes faster by 
 If it triggers by accident, raise `ShakeSpeed` or `ShakeCount`. If it's hard to trigger, lower them. Turning on
 `DebugShake` logs every flick it sees, with its speed, angle and timing, to the MelonLoader console. That makes it easy
 to see how close your shakes get.
+
+---
+
+#### How the eyedropper works
+
+It doesn't read textures (most can't be read, and you'd miss lighting and shaders). Instead, while it's armed, a tiny
+8x8 camera with a very narrow view renders from your head through the pen tip about 10 times a second, and the
+colour is read back asynchronously, so the game never waits for it. It starts just past the pen tip, so your pen and
+hand are never in the shot, and it ignores UI. It also ignores your own avatar unless you turn on
+`EyedropperOwnAvatar`. When it isn't armed it does nothing. Main-camera
+post-processing such as colour grading and bloom isn't applied, so in heavily graded worlds the picked colour can look
+a little different from what you see.
 
 ---
 
@@ -82,6 +97,8 @@ to see how close your shakes get.
 + `SprayDensity`: spray dots per second (80 by default). Each dot uses 3 of the pen's roughly 131,000 trail points,
   so spraying fills the pen's memory faster than drawing lines.
 + `DashLength`: how long each dash is, in metres at normal avatar scale (0.03 by default).
++ `EyedropperOwnAvatar`: let the eyedropper pick colours from your own avatar (off by default, so it looks straight
+  past you).
 
 ---
 

@@ -34,6 +34,8 @@ namespace Astro.SuperPersonalPen
             Patch(typeof(JuggleThrowTimerPatch), "pen juggling (throw timer)");
             Patch(typeof(PaletteSpawnPatch), "palette colour on pen spawn");
             Patch(typeof(BrushDrawPatch), "brushes");
+            Patch(typeof(EyedropperUseDownPatch), "eyedropper (trigger)");
+            Patch(typeof(EyedropperUseUpPatch), "eyedropper (trigger release)");
             try { PenPalette.Init(); }
             catch (Exception e) { Log.Error("Pen palette setup failed: " + e); }
             Log.Msg("Pen off clears your drawing, clicking your held pen with the other hand clears it, and shaking the pen (VR) undoes a stroke. Each can be turned off in the settings.");
@@ -143,7 +145,7 @@ namespace Astro.SuperPersonalPen
             Buzz(0.08f, 0.5f);
         }
 
-        private static void Hud(string headline, string text)
+        internal static void Hud(string headline, string text)
         {
             if (!Settings.ShowHud.Value || CohtmlHud.Instance == null) return;
             CohtmlHud.Instance.ViewDropTextImmediate(HudCategory, headline, text, HudId, false);
