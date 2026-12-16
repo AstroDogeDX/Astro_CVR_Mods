@@ -107,7 +107,7 @@ namespace Astro.SuperPersonalPen
         {
             if (!Settings.Palette.Value) return;
             if (TryGetChosen(out Color c)) PenManager.Instance.SetColor(c);
-            else if (Rainbow) PenManager.Instance.LocalPen?.SetModelColor(Color.HSVToRGB(_rainbowHue, 1f, 1f));
+            else if (Rainbow && PenManager.Instance.LocalPen is PenController pen) ApplyRainbowColour(pen);
         }
 
         internal static void Update()
@@ -143,6 +143,12 @@ namespace Astro.SuperPersonalPen
                 _rainbowHue = Mathf.Repeat(_rainbowHue + Vector3.Distance(tip, _rainbowLastTip.Value) / cycle, 1f);
             }
             _rainbowLastTip = tip;
+            ApplyRainbowColour(pen);
+        }
+
+        // The first point can be recorded before TickRainbow runs, so prime the trail on selection and spawn too.
+        private static void ApplyRainbowColour(PenController pen)
+        {
             Color c = Color.HSVToRGB(_rainbowHue, 1f, 1f);
             PenTrailManager.Instance.GetOrCreateLocalPenTrail().TrailBuffer.TrailColor = c;
             pen.SetModelColor(c);   // local only; the strokes themselves carry their colour to everyone
@@ -238,7 +244,7 @@ namespace Astro.SuperPersonalPen
                     if (entered && !Rainbow)
                     {
                         Settings.PaletteColor.Value = RainbowValue;
-                        pen.SetModelColor(Color.HSVToRGB(_rainbowHue, 1f, 1f));
+                        ApplyRainbowColour(pen);
                         PenActions.Buzz(0.1f, 0.6f);
                     }
                     return;
