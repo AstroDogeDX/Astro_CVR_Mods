@@ -38,8 +38,6 @@ public class FishTTS : MelonMod {
             MelonLogger.Warning($"Could not add the buttons to the mod settings page, is UI Expansion Kit installed? Changing the API key still refreshes the voices. ({e.GetType().Name})");
         }
 
-        LiveVoice.Install(HarmonyInstance);
-
         try {
             QuickMenuIntegration.Register(module);
         }
@@ -48,9 +46,6 @@ public class FishTTS : MelonMod {
         }
     }
 
-    public override void OnUpdate() {
-        MainThread.Drain();
-        LiveMonitor.Tick();
-    }
+    public override void OnUpdate() => MainThread.Drain();
 
 }

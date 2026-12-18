@@ -33,26 +33,19 @@ internal class SynthesisRequest {
     public float Speed = 1f;
     public float VolumeDb;
     public float Temperature = 0.7f;
-    /// <summary>The sample rate of the raw pcm audio to ask for, mono 16 bit pcm supports 8, 16, 24, 32 and 44.1 kHz.</summary>
-    public int SampleRate = FishClient.PcmSampleRate;
-    /// <summary>How much text the server works on at a time, 100 to 300. Smaller gets the first audio out sooner. Null leaves it to the server.</summary>
-    public int? ChunkLength;
 }
 
 /// <summary>What came of a synthesis, and how long the server took to get going.</summary>
 internal class SynthesisResult {
-    /// <summary>The raw mono 16 bit pcm, or null when the audio was streamed to a callback instead of being kept.</summary>
+    /// <summary>The raw mono 16 bit pcm.</summary>
     public readonly byte[] Pcm;
-    /// <summary>How many bytes of audio there were in all.</summary>
-    public readonly long TotalBytes;
     /// <summary>Milliseconds until the realtime connection was open.</summary>
     public readonly long ConnectMs;
     /// <summary>Milliseconds (counted from the start, so including the connection) until the first audio arrived, or -1 if none did.</summary>
     public readonly long FirstAudioMs;
 
-    public SynthesisResult(byte[] pcm, long totalBytes, long connectMs, long firstAudioMs) {
+    public SynthesisResult(byte[] pcm, long connectMs, long firstAudioMs) {
         Pcm = pcm;
-        TotalBytes = totalBytes;
         ConnectMs = connectMs;
         FirstAudioMs = firstAudioMs;
     }
@@ -156,17 +149,6 @@ internal static class FishClient {
     /// and a "stop" event once there's nothing more to say. The server answers with "audio" events, and a final "finish" event.
     /// </summary>
     public static async Task<SynthesisResult> SynthesizeAsync(string apiKey, string model, SynthesisRequest request, CancellationToken ct) {
-        var audio = new MemoryStream();
-        SynthesisResult result = await StreamAsync(apiKey, model, request, chunk => audio.Write(chunk, 0, chunk.Length), ct).ConfigureAwait(false);
-        return new SynthesisResult(audio.ToArray(), result.TotalBytes, result.ConnectMs, result.FirstAudioMs);
-    }
-
-    /// <summary>
-    /// The same as <see cref="SynthesizeAsync"/>, but hands each piece of audio to <paramref name="onAudio"/> the moment it arrives instead of
-    /// keeping it, so it can be played while the rest is still being made. The pieces are raw pcm and can end half way through a sample.
-    /// </summary>
-    public static async Task<SynthesisResult> StreamAsync(string apiKey, string model, SynthesisRequest request, Action<byte[]> onAudio, CancellationToken ct) {
-
         var stopwatch = Stopwatch.StartNew();
 
         using var ws = new ClientWebSocket();
@@ -186,7 +168,7 @@ internal static class FishClient {
         await SendAsync(ws, new Dictionary<string, object> { ["event"] = "text", ["text"] = request.Text }, ct).ConfigureAwait(false);
         await SendAsync(ws, new Dictionary<string, object> { ["event"] = "stop" }, ct).ConfigureAwait(false);
 
-        long totalBytes = 0;
+        using var audio = new MemoryStream();
         string lastServerText = null;
 
         while (true) {
@@ -207,8 +189,7 @@ internal static class FishClient {
             if (eventName as string == "audio") {
                 if (message.TryGetValue("audio", out object chunk) && chunk is byte[] bytes) {
                     if (firstAudioMs < 0) firstAudioMs = stopwatch.ElapsedMilliseconds;
-                    totalBytes += bytes.Length;
-                    onAudio(bytes);
+                    audio.Write(bytes, 0, bytes.Length);
                 }
             }
             else if (eventName as string == "finish") {
@@ -219,14 +200,14 @@ internal static class FishClient {
             // Anything else is a future extension, the docs say to ignore those
         }
 
-        return new SynthesisResult(null, totalBytes, connectMs, firstAudioMs);
+        return new SynthesisResult(audio.ToArray(), connectMs, firstAudioMs);
     }
 
     private static Dictionary<string, object> BuildStartEvent(SynthesisRequest request) {
         var settings = new Dictionary<string, object> {
             ["text"] = "",
             ["format"] = "pcm",
-            ["sample_rate"] = request.SampleRate,
+            ["sample_rate"] = PcmSampleRate,
             ["latency"] = request.Latency,
             ["reference_id"] = request.ReferenceId,
             ["temperature"] = Math.Round(request.Temperature, 3),
@@ -235,7 +216,6 @@ internal static class FishClient {
                 ["volume"] = Math.Round(request.VolumeDb, 3),
             },
         };
-        if (request.ChunkLength.HasValue) settings["chunk_length"] = request.ChunkLength.Value;
 
         return new Dictionary<string, object> { ["event"] = "start", ["request"] = settings };
     }

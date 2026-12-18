@@ -19,7 +19,6 @@ internal static class QuickMenuIntegration {
 
     private static FishTTSModule module;
     private static TextBlock status;
-    private static ToggleButton streamToggle;
     private static Category accountCategory;
     private static Category savedCategory;
 
@@ -34,15 +33,6 @@ internal static class QuickMenuIntegration {
         Category actions = page.AddCategory("Fish Audio", true, false, false);
         actions.AddButton("Add Voice", "AddIcon", "Add a voice by its ID, or by the link to it on fish.audio", ButtonStyle.TextWithIcon).OnPress = OpenAddVoiceKeyboard;
         actions.AddButton("Refresh", "RefreshIcon", "Load your voices from Fish Audio again", ButtonStyle.TextWithIcon).OnPress = () => module.StartRefresh(true);
-
-        // The same setting as in the mod settings, so changing it in either place shows in the other
-        streamToggle = actions.AddToggle("Stream Through Mic", "Send the speech out through the voice chat as it is being generated, instead of using the game's TTS",
-            FishTTSSettings.StreamThroughMicrophone.Value);
-        streamToggle.OnValueUpdated = enabled => {
-            FishTTSSettings.StreamThroughMicrophone.Value = enabled;
-            FishTTSSettings.Category.SaveToFile(false);
-        };
-        FishTTSSettings.StreamThroughMicrophone.OnEntryValueChanged.Subscribe((_, enabled) => streamToggle.ToggleValue = enabled);
 
         status = actions.AddTextBlock("");
 

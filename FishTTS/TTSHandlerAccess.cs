@@ -3,7 +3,6 @@ using ABI_RC.Systems.Communications.Audio.TTS;
 using ABI_RC.Systems.Communications.TTS;
 using HarmonyLib;
 using MelonLoader;
-using UnityEngine;
 
 namespace Astro.FishTTS;
 
@@ -18,21 +17,7 @@ internal static class TTSHandlerAccess {
     private static readonly MethodInfo ChangeVoiceMethod = AccessTools.Method(typeof(Comms_TTSHandler), "ChangeVoice", new[] { typeof(string) });
     private static readonly PropertyInfo CurrentVoiceProperty = AccessTools.Property(typeof(Comms_TTSModule), nameof(Comms_TTSModule.CurrentVoice));
 
-    private static readonly FieldInfo AudioSourceField = AccessTools.Field(typeof(Comms_TTSHandler), "_audioSource");
-
     private static bool warned;
-
-    /// <summary>The speaker the game plays its TTS clips on, or null if it can't be found.</summary>
-    public static AudioSource GetAudioSource() {
-        try {
-            object handler = InstanceProperty?.GetValue(null);
-            return handler == null ? null : AudioSourceField?.GetValue(handler) as AudioSource;
-        }
-        catch (Exception e) {
-            WarnOnce($"Could not get the game's TTS speaker: {e.Message}");
-            return null;
-        }
-    }
 
     /// <summary>
     /// Whether the module is the TTS module the user currently has selected. If the handler can't be inspected we

@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.ExceptionServices;
 using ABI_RC.Core.InteractionSystem;
 using ABI_RC.Core.Savior;
 using ABI_RC.Systems.Communications.TTS;
@@ -16,14 +15,6 @@ public class FishTTSModule : Comms_TTSModule {
 
     private static readonly TimeSpan SynthesisTimeout = TimeSpan.FromSeconds(45);
     private static readonly TimeSpan RefreshTimeout = TimeSpan.FromSeconds(30);
-
-    // The game wants audio back for every message, and counts an empty clip as a failure. This is a single faint sample, which is too short to hear
-    private static readonly short[] LiveEndClip = { 1 };
-
-    // How much text Fish Audio works on at a time when streaming, 200 is what its own libraries use. Smaller gets the first audio out sooner
-    private const int LiveChunkLength = 200;
-
-    private bool warnedAboutLiveMode;
 
     internal static FishTTSModule Instance { get; private set; }
 
@@ -86,11 +77,6 @@ public class FishTTSModule : Comms_TTSModule {
             };
             string model = FishTTSSettings.ModelHeader;
 
-            if (FishTTSSettings.StreamThroughMicrophone.Value) {
-                if (LiveVoice.Available) return ProcessLive(msg, apiKey, model, request);
-                WarnOnce(ref warnedAboutLiveMode, "Streaming through the microphone is turned on but not available (see the warning at startup), so the game's TTS is used instead.");
-            }
-
             var stopwatch = Stopwatch.StartNew();
             SynthesisResult result = RunBlocking(ct => FishClient.SynthesizeAsync(apiKey, model, request, ct), SynthesisTimeout);
             if (result.Pcm.Length < 2) {
@@ -100,7 +86,6 @@ public class FishTTSModule : Comms_TTSModule {
 
             short[] audio = PcmConverter.ToShortArray(result.Pcm, FishClient.PcmSampleRate, SampleRate);
 
-            // The model is in there because a name the API doesn't know isn't refused, it quietly serves S2.1 Pro instead
             MelonLogger.Msg($"Generated {msg.Length} characters with {model} ({request.Latency} latency) in {stopwatch.ElapsedMilliseconds}ms: " +
                             $"connected after {result.ConnectMs}ms, first audio after {result.FirstAudioMs}ms.");
             return audio;
@@ -112,63 +97,6 @@ public class FishTTSModule : Comms_TTSModule {
             else if (e is FishApiException) MelonLogger.Warning($"Fish Audio said: {e.Message}");
             Fail(Describe(e));
             return null;
-        }
-    }
-
-    /// <summary>
-    /// Speaks the message through the voice chat as it is being generated, instead of handing the game a clip to play when it's done.
-    /// The game still goes through its usual steps for a message (so the text turns up in the chat box), and expects audio to come back
-    /// from here in the end, so this only returns once the message has been said, and with a clip that is too short to hear.
-    /// </summary>
-    private short[] ProcessLive(string msg, string apiKey, string model, SynthesisRequest request) {
-        request.SampleRate = LiveVoiceSession.InputSampleRate;
-        request.ChunkLength = LiveChunkLength;
-
-        LiveVoiceSession session = LiveVoice.Begin(FishTTSSettings.StreamBufferMs.Value, FishTTSSettings.HearYourself.Value);
-        var stopwatch = Stopwatch.StartNew();
-
-        try {
-            SynthesisResult result = null;
-            Exception failure = null;
-
-            try {
-                result = RunBlocking(ct => FishClient.StreamAsync(apiKey, model, request, session.Push, ct), SynthesisTimeout, session.Token);
-            }
-            catch (OperationCanceledException) when (session.Cancelled) {
-                // Cut off by the next message, or by stopping the TTS. That's no failure
-            }
-            catch (Exception e) {
-                failure = e;
-            }
-
-            // Whatever did come in gets said, even if the rest never came
-            session.Finish();
-
-            if (failure == null && !session.Cancelled && result.TotalBytes < 2) {
-                Fail("Fish Audio returned no audio.");
-                return null;
-            }
-
-            // The game goes on to the next thing once this returns, so hold it here until the message has been said: its TTS indicator
-            // then stays on, and the microphone stays out of it, like for a clip
-            session.WaitUntilDrained(TimeSpan.FromSeconds(session.DurationSeconds + 10));
-
-            if (session.Cancelled) {
-                // The game stops all audio once this returns, which should wait until the message that cut this one off is done.
-                // It may not have got going yet (this is told about it a moment before the next message's turn), so give it a moment first
-                Thread.Sleep(250);
-                LiveVoice.WaitUntilIdle(TimeSpan.FromSeconds(60));
-                return LiveEndClip;
-            }
-
-            if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
-
-            MelonLogger.Msg($"Streamed {msg.Length} characters with {model} ({request.Latency} latency): connected after {result.ConnectMs}ms, " +
-                            $"first audio after {result.FirstAudioMs}ms, {session.DurationSeconds:0.0}s of speech generated in {stopwatch.ElapsedMilliseconds}ms.");
-            return LiveEndClip;
-        }
-        finally {
-            LiveVoice.End(session);
         }
     }
 
@@ -403,9 +331,8 @@ public class FishTTSModule : Comms_TTSModule {
     /// Blocks until the async operation is done. We're on a worker thread so that is fine, but the operation is run
     /// on the thread pool anyway so the wait can't deadlock on any synchronization context.
     /// </summary>
-    private static T RunBlocking<T>(Func<CancellationToken, Task<T>> operation, TimeSpan timeout, CancellationToken cancelWith = default) {
-        using var timeoutSource = new CancellationTokenSource(timeout);
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(timeoutSource.Token, cancelWith);
+    private static T RunBlocking<T>(Func<CancellationToken, Task<T>> operation, TimeSpan timeout) {
+        using var cts = new CancellationTokenSource(timeout);
         try {
             return Task.Run(() => operation(cts.Token), cts.Token).GetAwaiter().GetResult();
         }
@@ -413,12 +340,6 @@ public class FishTTSModule : Comms_TTSModule {
             // Also covers this job being aborted while we wait, so the request doesn't carry on in the background
             cts.Cancel();
         }
-    }
-
-    private static void WarnOnce(ref bool warned, string message) {
-        if (warned) return;
-        warned = true;
-        MelonLogger.Warning(message);
     }
 
     private static string Describe(Exception e) {

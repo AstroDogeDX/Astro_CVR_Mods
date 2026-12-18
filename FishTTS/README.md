@@ -21,34 +21,14 @@ Without UI Expansion Kit you can still edit `UserData/FishTTS.cfg` by hand.
 | Setting | |
 |---|---|
 | API Key | Your Fish Audio key. Kept in its own `UserData/FishTTS.cfg`, not in the shared `MelonPreferences.cfg`. |
-| Model | `S2.1 Pro (Free)` by default (`s2.1-pro-free`). The paid models, `S2.1 Pro`, `S2 Pro` and `Drama 3`, need credit on your Fish Audio account. |
+| Model | Choose S2.1 Pro (Free, default), S2.1 Pro (Paid), S3 Pro (Free), S3 Pro (Paid), S2 Pro or Drama 3. Paid models require account credit. |
 | Latency | `Balanced` (default), `Normal` (best quality) or `Low` (fastest). It mostly changes how soon the first audio is ready, which doesn't help much here, see the [notes](#notes). |
 | Speed / Volume / Temperature | Passed along to the voice. Temperature trades consistency for expressiveness. |
 | Max Characters | Longer messages are not spoken, 500 by default. |
 | Add Voice by ID | Paste a voice id or `fish.audio/m/...` link and submit it, see [below](#the-quick-menu-page). |
-| Stream Through Microphone | Off by default. Speaks through the voice chat as the speech is generated, see [below](#streaming-through-the-microphone). Also a toggle on the quick menu page. |
-| Stream Buffer (ms) | How much speech to collect before sending it out when streaming. |
-| Hear Yourself (Streaming) | Also play the streamed speech to you. |
 
-The default entry in the voice list lets the model pick a voice by itself, it is always there so the module still works before you've set a key.
-
-## Streaming through the microphone
-
-The game's TTS can only play a clip once it's complete, so nothing can be heard until the whole message has been generated.
-With **Stream Through Microphone** turned on, the audio goes out through the game's voice chat instead, piece by piece as
-Fish Audio makes it, like it was being said into your microphone. Others start hearing it after a fraction of a second.
-
-- The message still goes through the game's TTS as usual, so its text shows up in the chat box. Only the sound is different.
-- Like TTS, it goes out whether or not you're muted, and your real microphone is left out while it's being spoken.
-- Sending another message cuts the current one off, and so does stopping the TTS.
-- You can hear it yourself too, played through the game's TTS volume (turn off **Hear Yourself** if you hear it twice).
-- **Stream Buffer** is how much speech is collected before it starts going out. A bigger buffer smooths over a jumpy connection,
-  at the cost of starting that much later. If it stutters, raise it, if it feels slow, lower it.
-- It needs a microphone to be selected in the game's audio settings, the voice chat is only sent while one is.
-
-This works by hooking into two private methods of the game's voice chat (`Comms_AudioCapture.ReadPacket` and
-`Comms_TTSHandler.ProcessMessage`), so a game update can break it. If the game has changed too much the mod says so at startup, and
-falls back to the game's own TTS.
+Select **Fish Default** to let the model choose a voice. For [S3 Pro](https://fish.audio/blog/fish-audio-s3-pro/), use
+`S3ProFree` (`s3-pro-free`) or `S3Pro` (`s3-pro`) when editing the config by hand.
 
 ## The quick menu page
 
@@ -84,14 +64,10 @@ for the rest. Multi-speaker dialogue isn't supported by the mod, as each message
 
 ## Notes
 
-- With the game's own TTS, playing only starts once the whole message has been generated, so the realtime connection can't
-  do much more than lower the wait (no per-request overhead, `Balanced` latency). Streaming through the microphone is the way
-  to hear it while it's still being made.
-- The log line for every message says which model and latency it used, how long the connection took, and when the first
-  audio arrived. That is the way to see what the `Latency` setting does: it changes the time to first audio, but a message
-  is only played once all of it has been generated, so the total wait changes little.
+- ChilloutVR plays each message once Fish Audio has generated the full clip. The log shows the requested model,
+  latency setting, connection time and time to first audio.
 - Failures (missing or rejected key, no credit, a timeout...) show up as an in-game notification, as well as in the log,
-  with what Fish Audio said in the log. A model name the API doesn't know isn't refused, it quietly serves S2.1 Pro.
+  with what Fish Audio said in the log.
 
 ## Building
 
