@@ -1,6 +1,7 @@
 using System;
 using ABI_RC.Core;
 using ABI_RC.Core.Player;
+using ABI_RC.Core.Savior;
 using ABI_RC.Core.UI;
 using ABI_RC.Systems.AvatarScaling;
 using ABI_RC.Systems.GestureRecognition;
@@ -38,6 +39,42 @@ namespace Astro.SuperUniversalScaling
         }
     }
 
+    // The recognizer normally drops the scaling gesture when looking up puts the midpoint of the
+    // hands below the viewport. Relax only that gate for a stack, keeping the game's sign and span checks.
+    [HarmonyPatch(typeof(CVRGestureRecognizer), "Update")]
+    internal static class StackedHandsViewPatch
+    {
+        private struct ViewChecks
+        {
+            public CVRGesture ScaleIn, ScaleOut;
+        }
+
+        private static void Prefix(CVRGestureRecognizer __instance, out ViewChecks __state)
+        {
+            __state = default;
+            if (!VrSettings.Enabled.Value || !VrSettings.CopyGesture.Value || MetaPort.Instance == null
+                || !MetaPort.Instance.isUsingVr || UniversalScaling._gestureMode == 0
+                || !UniversalScaling.ManualScalingAllowed || __instance.gestures == null
+                || !GestureScaler.StackInFront(__instance.leftHand, __instance.rightHand)) return;
+
+            foreach (CVRGesture gesture in __instance.gestures)
+            {
+                if (!gesture.needsToBeInView) continue;
+                if (gesture.name == "universalScaleIn") __state.ScaleIn = gesture;
+                else if (gesture.name == "universalScaleOut") __state.ScaleOut = gesture;
+                else continue;
+                gesture.needsToBeInView = false;
+            }
+        }
+
+        // Restore the original flags even if a gesture listener throws.
+        private static void Finalizer(ViewChecks __state)
+        {
+            if (__state.ScaleIn != null) __state.ScaleIn.needsToBeInView = true;
+            if (__state.ScaleOut != null) __state.ScaleOut.needsToBeInView = true;
+        }
+    }
+
     internal static class GestureScaler
     {
         private const string HudCategory = "(Local) Client";
@@ -54,6 +91,25 @@ namespace Astro.SuperUniversalScaling
         private static bool _paused;
         private static int _lastFrame = -1;
         private static float _shownHeight;
+
+        private static Transform Headset(PlayerSetup local) =>
+            local.vrCamera != null ? local.vrCamera.transform : local.activeCam?.transform;
+
+        internal static bool StackInFront(Transform left, Transform right)
+        {
+            PlayerSetup local = PlayerSetup.Instance;
+            if (local == null || left == null || right == null) return false;
+            Vector3 up = local.transform.up;
+            float vertical = Mathf.Abs(Vector3.Dot((right.position - left.position).normalized, up));
+            if (vertical < (_stacked ? StackExitDot : StackEnterDot)) return false;
+
+            Transform head = Headset(local);
+            if (head == null) return false;
+            // Ignore pitch only for hand visibility. The right axis stays horizontal even when looking straight up.
+            Vector3 ahead = Vector3.Cross(head.right, up);
+            Vector3 hands = (left.position + right.position) * 0.5f - head.position;
+            return Vector3.Dot(hands, ahead) > 0f;
+        }
 
         // Mirrors UniversalScaling.OnGestureStay (game 2026.4.0). Both scaling gestures (in and out) can call this in
         // the same frame, so per-frame work is guarded.
@@ -167,13 +223,13 @@ namespace Astro.SuperUniversalScaling
             Hud("Copied " + name + "'s height", Describe(now) + (Mathf.Abs(now - wanted) > wanted * 0.01f ? " (height limit)" : ""));
         }
 
-        // The remote player whose head is closest to the centre of your view, within GazeAngle and not behind a wall.
+        // Use the tracked headset pose directly. PlayerSetup.GetPlayerForward flattens out pitch.
         private static PlayerBase FindLookedAtPlayer(PlayerSetup local)
         {
-            Camera cam = local.activeCam;
-            if (cam == null || CVRPlayerManager.Instance == null) return null;
-            Vector3 eye = cam.transform.position;
-            Vector3 forward = cam.transform.forward;
+            Transform headset = Headset(local);
+            if (headset == null || CVRPlayerManager.Instance == null) return null;
+            Vector3 eye = headset.position;
+            Vector3 forward = headset.forward;
             float maxAngle = Mathf.Clamp(VrSettings.GazeAngle.Value, 2f, 45f);
             int blockMask = Physics.DefaultRaycastLayers & ~((1 << CVRLayers.PlayerLocal) | (1 << CVRLayers.PlayerClone)
                             | (1 << CVRLayers.PlayerNetwork) | (1 << CVRLayers.UI) | (1 << CVRLayers.UIInternal)
@@ -181,21 +237,51 @@ namespace Astro.SuperUniversalScaling
 
             PlayerBase best = null;
             float bestAngle = maxAngle;
+            float bestDistance = float.PositiveInfinity;
             foreach (CVRPlayerEntity entity in CVRPlayerManager.Instance.NetworkPlayers)
             {
                 PuppetMaster puppet = entity?.PuppetMaster;
                 if (puppet == null) continue;
-                Vector3 head = puppet.IsAvatarLoaded ? puppet.GetViewWorldPosition() : puppet.transform.position;
-                Vector3 toHead = head - eye;
-                float dist = toHead.magnitude;
-                if (dist < 0.05f || dist > 100f) continue;
-                float angle = Vector3.Angle(forward, toHead);
-                if (angle > bestAngle) continue;
-                if (Physics.Linecast(eye, head, blockMask, QueryTriggerInteraction.Ignore)) continue;
-                best = puppet;
-                bestAngle = angle;
+                if (!puppet.IsAvatarLoaded)
+                {
+                    Consider(puppet, puppet.transform.position);
+                    continue;
+                }
+
+                Vector3 head = puppet.GetViewWorldPosition();
+                Animator animator = puppet.Animator;
+                Transform hips = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+                Vector3 waist = hips != null ? hips.position : Vector3.Lerp(head, puppet.transform.position, 0.5f);
+                Vector3 aim = ClosestToGaze(eye, forward, head, waist);
+                Consider(puppet, aim);
+                // A low wall can hide the torso while leaving the face visible, or vice versa.
+                if (aim != head) Consider(puppet, head);
+                if (aim != waist) Consider(puppet, waist);
             }
             return best;
+
+            void Consider(PlayerBase player, Vector3 point)
+            {
+                Vector3 offset = point - eye;
+                float distance = offset.magnitude;
+                if (distance < 0.05f || distance > 100f) return;
+                float angle = Vector3.Angle(forward, offset);
+                if (angle > bestAngle || (Mathf.Approximately(angle, bestAngle) && distance >= bestDistance)) return;
+                if (Physics.Linecast(eye, point, blockMask, QueryTriggerInteraction.Ignore)) return;
+                best = player;
+                bestAngle = angle;
+                bestDistance = distance;
+            }
+        }
+
+        // Project the head-to-hips segment onto a plane facing the headset. The point nearest its
+        // centre follows the player's actual pose even when they're leaning or crouching.
+        private static Vector3 ClosestToGaze(Vector3 eye, Vector3 forward, Vector3 head, Vector3 waist)
+        {
+            Vector3 span = Vector3.ProjectOnPlane(waist - head, forward);
+            if (span.sqrMagnitude < 1e-10f) return head;
+            float t = Vector3.Dot(eye - head, span) / span.sqrMagnitude;
+            return Vector3.Lerp(head, waist, t);
         }
 
         private static void GetRange(out float min, out float max)

@@ -191,7 +191,8 @@ namespace Astro.SuperPersonalPen
             _palette.localScale = new Vector3(size, size * Aspect, size);
 
             TrailBuffer trail = PenTrailManager.Instance.GetOrCreateLocalPenTrail().TrailBuffer;
-            _frameMat.color = PenEyedropper.Armed ? (PenEyedropper.Preview ?? Color.black)
+            PenEyedropper.Tick(pen, _root);
+            _frameMat.color = PenEyedropper.Armed ? (PenEyedropper.Preview ?? Accent)
                 : Rainbow ? Color.HSVToRGB(Mathf.Repeat(Time.unscaledTime * 0.25f, 1f), 1f, 1f) : trail.TrailColor;
             bool showPreview = PenEyedropper.Armed && PenEyedropper.Preview.HasValue;
             if (_eyePreview.activeSelf != showPreview) _eyePreview.SetActive(showPreview);
@@ -203,7 +204,6 @@ namespace Astro.SuperPersonalPen
             _brushMarker.localPosition = new Vector3((Math.Max(brush, 0) + 0.5f) / Brushes.Length - 0.5f, BrushTop * 0.5f - 0.5f, -0.004f);
 
             Dip(pen, size);
-            PenEyedropper.Tick(pen, _root);
         }
 
         private static void Dip(PenController pen, float size)

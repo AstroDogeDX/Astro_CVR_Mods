@@ -26,8 +26,8 @@ Hold the pen and dip its tip into the palette without pressing the trigger.
 - **Thickness** — Slide up the wedge on the right for thicker strokes or down for thinner ones.
 - **Rainbow** — Dip the striped swatch to cycle through colours as you draw. Pick a solid colour to stop.
 - **Player colour** — Dip the person icon to match your player colour again.
-- **Eyedropper** — Dip the crosshair, then line up the pen tip with a colour in the world, on another avatar or
-  in the sky. Check the preview on the border and pull the trigger to sample it. Dip the crosshair again to cancel.
+- **Eyedropper** — Dip the crosshair, then hold the trigger and move the pen tip over the colours you want to try.
+  Release to pick the colour shown on the palette border and crosshair. Dip the crosshair again to cancel.
 
 The eyedropper ignores UI and, by default, your own avatar. World colour grading can make the sample look slightly
 different from what you see.

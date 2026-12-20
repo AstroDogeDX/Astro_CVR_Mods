@@ -9,14 +9,13 @@ using UnityEngine.Rendering;
 namespace Astro.SuperPersonalPen
 {
     /// <summary>
-    /// Eyedropper (VR): dip the eyedropper swatch on the palette, hold the pen tip over anything you can see (world,
-    /// avatars, sky) and pull the trigger to take that colour.
+    /// Dip the crosshair, hold the trigger to preview colours and release to select the displayed colour.
     ///
     /// Reading textures or materials doesn't work in general (textures usually aren't readable, avatars don't have
     /// matching colliders, and you'd miss lighting and shaders). Instead a tiny disabled camera renders an 8x8 image
     /// from your head through the pen tip with a very narrow field of view, so almost everything is culled. Its near
     /// plane is just past the tip, so the pen and your hand are never in the shot. It only renders while the
-    /// eyedropper is armed, about 10 times a second for the live preview, and the pixels come back with an
+    /// trigger is held, about 10 times a second for the live preview, and the pixels come back with an
     /// asynchronous GPU readback so the game never waits on it. Post-processing on the main camera (colour grading,
     /// bloom) isn't applied, so heavily graded worlds can pick a little differently from what you see.
     /// </summary>
@@ -36,56 +35,76 @@ namespace Astro.SuperPersonalPen
         private static bool _failed;
         private static bool _busy;
         private static float _nextSample;
-        private static bool _consumeRelease;
+        private static PenController _pressedPen;
+        private static bool _discardReadback;
+        private static Color? _sample;
 
-        internal static bool Armed { get; private set; }
+        private enum State { Off, Ready, Picking }
+        private static State _state;
+        internal static bool Armed => _state != State.Off;
         internal static Color? Preview { get; private set; }
 
         internal static void Toggle()
         {
             if (Armed) { Disarm(); PenActions.Buzz(0.05f, 0.4f); return; }
-            Armed = true;
-            Preview = null;
-            _nextSample = 0f;
+            if (_failed) return;
+            _state = State.Ready;
             PenActions.Buzz(0.1f, 0.6f);
-            PenActions.Hud("Eyedropper", "Hold the pen tip over a colour and pull the trigger");
+            PenActions.Hud("Eyedropper", "Hold the trigger to preview, release to pick");
         }
 
         internal static void Disarm()
         {
-            Armed = false;
-            Preview = null;
+            _state = State.Off;
+            Preview = _sample = null;
+            _discardReadback = _busy;
+        }
+
+        internal static bool BeginPick(PenController pen)
+        {
+            if (pen != PenManager.Instance?.LocalPen) return false;
+            // A dropped pen may never have sent the previous release.
+            _pressedPen = Armed ? pen : null;
+            if (!Armed) return false;
+            _state = State.Picking;
+            _nextSample = 0f;
+            return true;
         }
 
         // Called by the palette every frame while it's showing. `hide` is the palette itself, kept out of the shot.
         internal static void Tick(PenController pen, GameObject hide)
         {
-            if (!Armed || _failed || _busy || Time.unscaledTime < _nextSample) return;
+            if (_state != State.Picking || _pressedPen != pen || _failed) return;
+            // Publish only when the palette can show the sample. A later readback must not change the pick.
+            Preview = _sample;
+            if (_busy || Time.unscaledTime < _nextSample) return;
             _nextSample = Time.unscaledTime + SampleInterval;
             Sample(pen, hide);
         }
 
-        // The trigger was pulled while armed: take the colour instead of starting a stroke.
-        internal static void Confirm()
+        internal static bool EndPick(PenController pen)
         {
-            _consumeRelease = true;
+            if (!ReferenceEquals(_pressedPen, pen)) return false;
+            _pressedPen = null;
+            // Even if the palette was hidden mid-hold, the game never got the matching press.
+            if (_state != State.Picking) return true;
+            if (pen != PenManager.Instance?.LocalPen || !pen.Pickup.IsGrabbedByMe)
+            {
+                Disarm();
+                return true;
+            }
             Color? c = Preview;
             Disarm();
             if (!c.HasValue)
             {
-                PenActions.Hud("Eyedropper", "Nothing picked yet, try again");
-                return;
+                _state = State.Ready;
+                PenActions.Hud("Eyedropper", "Hold the trigger until you see a colour");
+                return true;
             }
             PenPalette.ApplyPicked(c.Value);
             PenActions.Hud("Colour picked", "#" + ColorUtility.ToHtmlStringRGB(c.Value));
             PenActions.Buzz(0.12f, 0.7f);
-        }
-
-        internal static bool ConsumeRelease()
-        {
-            bool consume = _consumeRelease;
-            _consumeRelease = false;
-            return consume;
+            return true;
         }
 
         private static void Sample(PenController pen, GameObject hide)
@@ -125,16 +144,17 @@ namespace Astro.SuperPersonalPen
                 RenderTexture.active = _target;
                 _fallbackRead.ReadPixels(new Rect(0, 0, Size, Size), 0, 0, false);
                 RenderTexture.active = previous;
-                Preview = Average(_fallbackRead.GetPixels32());
+                _sample = Average(_fallbackRead.GetPixels32());
             }
         }
 
         private static void OnReadback(AsyncGPUReadbackRequest request)
         {
             _busy = false;
+            if (_discardReadback) { _discardReadback = false; return; }
             if (!Armed || request.hasError) return;
             NativeArray<Color32> data = request.GetData<Color32>();
-            Preview = Average(data.ToArray());
+            _sample = Average(data.ToArray());
         }
 
         // Averages the middle of the image (the 4x4 centre), which smooths out texture noise and edges.
@@ -199,30 +219,28 @@ namespace Astro.SuperPersonalPen
             catch (Exception e)
             {
                 _failed = true;
-                Armed = false;
+                Disarm();
                 SuperPersonalPenMod.Log.Error("Eyedropper camera setup failed, so the eyedropper is off: " + e);
                 return false;
             }
         }
     }
 
-    // While the eyedropper is armed, the trigger takes the colour instead of starting a stroke (and the release that
-    // follows doesn't end one).
+    // Consume both halves of a pick so it neither starts a stroke nor adds an undo entry.
     [HarmonyPatch(typeof(PenController), "OnPickupUseDown")]
     internal static class EyedropperUseDownPatch
     {
-        private static bool Prefix(PenController __instance)
-        {
-            if (!PenEyedropper.Armed || __instance != PenManager.Instance?.LocalPen) return true;
-            try { PenEyedropper.Confirm(); }
-            catch (Exception e) { SuperPersonalPenMod.Log.Error("Eyedropper pick failed: " + e); }
-            return false;
-        }
+        private static bool Prefix(PenController __instance) => !PenEyedropper.BeginPick(__instance);
     }
 
     [HarmonyPatch(typeof(PenController), "OnPickupUseUp")]
     internal static class EyedropperUseUpPatch
     {
-        private static bool Prefix() => !PenEyedropper.ConsumeRelease();
+        private static bool Prefix(PenController __instance)
+        {
+            try { return !PenEyedropper.EndPick(__instance); }
+            catch (Exception e) { SuperPersonalPenMod.Log.Error("Eyedropper pick failed: " + e); }
+            return false;
+        }
     }
 }

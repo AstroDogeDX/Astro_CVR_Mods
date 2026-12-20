@@ -24,9 +24,10 @@ settings you saved in them, so remove the old DLLs from your `Mods` folder.
 The Universal Scaling gesture works the same way (grips, or grips and triggers, then move your hands in and out), and
 adds:
 
-+ **Copy height:** while holding the gesture, turn your hands so one is above the other. You copy the avatar height of
-  the player you're looking at, like the quick menu's *Copy Height*.
-+ **Reset height:** do the same with nobody in view and you go back to your default height.
++ **Copy height** — Aim your headset at a player's head or torso, then stack your hands while holding the gesture.
+  Tilt your head up or down to target players above or below you. The gesture checks your aim when your hands stack.
++ **Reset height** — Aim at empty space and stack your hands in front of you to restore your default height.
+  You can look up even if your hands drop below your field of view. Unstack and stack again to repeat the gesture.
 + **Steady height while turning:** scaling only happens while your hands are side by side, within 30° of level. While
   you turn them toward the copy position your height stays put, so controller jitter can't change it. When you turn
   them back, scaling carries on from your current height.

@@ -33,6 +33,7 @@ namespace Astro.SuperUniversalScaling
             try
             {
                 HarmonyInstance.PatchAll(typeof(GestureStayPatch));
+                HarmonyInstance.PatchAll(typeof(StackedHandsViewPatch));
                 Log.Msg("VR: stack your hands vertically during the scaling gesture to copy the height of the player you're looking at (or reset to default with nobody in view).");
             }
             catch (Exception e)
