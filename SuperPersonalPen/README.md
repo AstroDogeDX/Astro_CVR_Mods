@@ -26,11 +26,13 @@ Hold the pen and dip its tip into the palette without pressing the trigger.
 - **Thickness** — Slide up the wedge on the right for thicker strokes or down for thinner ones.
 - **Rainbow** — Dip the striped swatch to cycle through colours as you draw. Pick a solid colour to stop.
 - **Player colour** — Dip the person icon to match your player colour again.
-- **Eyedropper** — Dip the crosshair, then hold the trigger and move the pen tip over the colours you want to try.
-  Release to pick the colour shown on the palette border and crosshair. Dip the crosshair again to cancel.
+- **Eyedropper** — Dip the crosshair and aim the pink beam with the pen. Hold the trigger to steady your aim.
+  The beam, bead beside the tip and palette border show the sampled colour. Release to pick it, or dip the
+  crosshair again to cancel.
 
-The eyedropper ignores UI and, by default, your own avatar. World colour grading can make the sample look slightly
-different from what you see.
+Under **Super Personal Pen (Palette)**, adjust `EyedropperSmoothing` (75 ms by default, 0 to disable) and
+`EyedropperRange` (100 world metres by default, up to 500). The beam stops at the first solid hit or the camera's
+draw distance. The eyedropper ignores UI and, by default, your own avatar. World colour grading can affect the match.
 
 ## Clear and undo (VR)
 

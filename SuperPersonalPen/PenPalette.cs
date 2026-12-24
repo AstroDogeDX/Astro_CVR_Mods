@@ -196,7 +196,8 @@ namespace Astro.SuperPersonalPen
                 : Rainbow ? Color.HSVToRGB(Mathf.Repeat(Time.unscaledTime * 0.25f, 1f), 1f, 1f) : trail.TrailColor;
             bool showPreview = PenEyedropper.Armed && PenEyedropper.Preview.HasValue;
             if (_eyePreview.activeSelf != showPreview) _eyePreview.SetActive(showPreview);
-            if (showPreview) _eyePreviewMat.color = PenEyedropper.Preview.Value;
+            // The beam, bead and crosshair use one material so the release always picks the colour they show.
+            if (PenEyedropper.Armed) _eyePreviewMat.color = PenEyedropper.Preview ?? Accent;
             _swatchMat.color = PlayerColorsManager.CurrentColors.EmissionColor;
             float t = trail.ThicknessNormalized;
             _thickMarker.localPosition = new Vector3((ThickLeft + 1f) * 0.5f - 0.5f, MainBottom + (1f - MainBottom) * t - 0.5f, -0.004f);
@@ -208,7 +209,8 @@ namespace Astro.SuperPersonalPen
 
         private static void Dip(PenController pen, float size)
         {
-            Vector3 local = _palette.InverseTransformPoint(pen.PenPointPosition);   // palette units: -0.5 .. 0.5
+            Vector3 tip = PenEyedropper.Armed ? PenEyedropper.Tip.position : pen.PenPointPosition;
+            Vector3 local = _palette.InverseTransformPoint(tip);   // palette units: -0.5 .. 0.5
             float depth = DipDepth * PlayerSetup.Instance.GetPlaySpaceScale() / size;
             bool inside = !pen.IsDrawing && Mathf.Abs(local.x) <= 0.5f && Mathf.Abs(local.y) <= 0.5f && Mathf.Abs(local.z) <= depth;
             if (!inside) { Leave(); return; }
@@ -256,7 +258,7 @@ namespace Astro.SuperPersonalPen
                     if (entered) UsePlayerColour();
                     return;
                 case Area.Eyedropper:
-                    if (entered) PenEyedropper.Toggle();
+                    if (entered) PenEyedropper.Toggle(pen);
                     return;
                 case Area.Brush:
                     if (entered && PenBrushes.Current != Brushes[cell])
@@ -509,6 +511,11 @@ namespace Astro.SuperPersonalPen
             _palette = _root.transform;
 
             Material Solid(Color colour) => new Material(shader) { mainTexture = Texture2D.whiteTexture, color = colour };
+            // Use opaque depth-tested geometry for the pen so its beam, bead and rings occlude each
+            // other correctly in stereo. Some game builds only include the palette's fallback shader.
+            Shader guideShader = Shader.Find("Unlit/Color");
+            Material GuideMaterial(Color colour) => guideShader != null && guideShader.isSupported
+                ? new Material(guideShader) { color = colour } : Solid(colour);
             _frameMat = Solid(Color.white);
             Layer("Current colour", Rounded(1.08f, Aspect + 0.08f, 0.072f), _frameMat, new Vector3(0f, 0f, 0.004f), -1);
             Layer("Colours", Rounded(1f + 2f * Padding, Aspect + 2f * Padding, 0.056f),
@@ -518,7 +525,7 @@ namespace Astro.SuperPersonalPen
             _swatchMat = Solid(Color.white);
             Layer("Player colour", Rounded(0.084f, 0.084f, 0.042f), _swatchMat,
                 new Vector3((SwatchLeft + 1f) * 0.5f - 0.5f + 0.035f, stripY, -0.004f), 1);
-            _eyePreviewMat = Solid(Color.white);
+            _eyePreviewMat = GuideMaterial(Color.white);
             _eyePreview = Layer("Eyedropper preview", Rounded(0.046f, 0.046f, 0.023f), _eyePreviewMat,
                 new Vector3((EyeLeft + EyeRight) * 0.5f - 0.5f, stripY, -0.004f), 1).gameObject;
             _eyePreview.SetActive(false);
@@ -534,6 +541,7 @@ namespace Astro.SuperPersonalPen
             Layer("Cursor rim", Rounded(0.08f, 0.08f, 0.04f, 0.01f), Solid(Ink), new Vector3(0f, 0f, -0.001f), 4)
                 .SetParent(_cursor, false);
             _cursor.gameObject.SetActive(false);
+            PenAimGuide.Prepare(GuideMaterial(Panel), GuideMaterial(Ink), _eyePreviewMat);
             return true;
         }
 

@@ -19,6 +19,8 @@ namespace Astro.SuperPersonalPen
         internal static MelonPreferences_Entry<float> PaletteHeight;
         internal static MelonPreferences_Entry<float> PaletteForward;
         internal static MelonPreferences_Entry<float> RainbowLength;
+        internal static MelonPreferences_Entry<float> EyedropperSmoothing;
+        internal static MelonPreferences_Entry<float> EyedropperRange;
         internal static MelonPreferences_Entry<bool> EyedropperOwnAvatar;
         internal static MelonPreferences_Entry<string> PaletteColor;
 
@@ -80,6 +82,10 @@ namespace Astro.SuperPersonalPen
                 "How far in front of your other hand the palette floats, in metres at normal scale (-0.2 - 0.3).");
             RainbowLength = Add(palette, "RainbowLength", 0.5f, "Rainbow length (m)",
                 "With rainbow strokes, how far the pen tip travels for one full trip through the rainbow, in metres at normal scale (0.05 - 5).");
+            EyedropperSmoothing = palette.CreateEntry("EyedropperSmoothing", 75f, "Eyedropper smoothing (ms)",
+                "Steady small hand movements while holding the trigger. Higher values smooth more. Set to 0 to turn it off (0 to 200 ms).");
+            EyedropperRange = palette.CreateEntry("EyedropperRange", 100f, "Eyedropper beam range (m)",
+                "Maximum beam length in world metres, independent of avatar size (1 to 500). The beam stops at the first surface or the camera's draw distance.");
             EyedropperOwnAvatar = Add(palette, "EyedropperOwnAvatar", false, "Eyedropper picks your own avatar",
                 "Let the eyedropper pick colours from your own avatar (your hands and body). When disabled, it looks straight past you.");
             PaletteColor = Add(palette, "PaletteColor", "", "Saved pen colour",

@@ -4,6 +4,18 @@ A collection of small, random mods made by AstroDoge.
 
 ---
 
+## [SoftSteps](SoftSteps) (experimental)
+
+*Smooth full-body tracking transitions for walking, running, jumping, falling, flying and swimming.*
+
+With full-body running animations enabled, the feet take turns switching between your trackers and the animation.
+You can adjust how long the transition takes and how high each foot lifts. Optional arm swing lets free
+arms follow the animation while hands holding pickups stay tracked.
+SoftSteps can ease direction changes, keep raised hands tracked and switch to sliding when you sit or lie down.
+While hovering or floating, lift one foot to take control of that leg during the idle animation.
+
+---
+
 ## [SuperUniversalScaling](SuperUniversalScaling)
 
 *Better height controls for desktop and VR, using the game's Universal Scaling.*

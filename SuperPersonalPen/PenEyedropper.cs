@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ABI_RC.Core.Player;
 using ABI_RC.Systems.PersonalPen;
 using HarmonyLib;
@@ -13,8 +14,7 @@ namespace Astro.SuperPersonalPen
     ///
     /// Reading textures or materials doesn't work in general (textures usually aren't readable, avatars don't have
     /// matching colliders, and you'd miss lighting and shaders). Instead a tiny disabled camera renders an 8x8 image
-    /// from your head through the pen tip with a very narrow field of view, so almost everything is culled. Its near
-    /// plane is just past the tip, so the pen and your hand are never in the shot. It only renders while the
+    /// from the drawing tip along the stabilised beam with a very narrow field of view. It only renders while the
     /// trigger is held, about 10 times a second for the live preview, and the pixels come back with an
     /// asynchronous GPU readback so the game never waits on it. Post-processing on the main camera (colour grading,
     /// bloom) isn't applied, so heavily graded worlds can pick a little differently from what you see.
@@ -22,12 +22,13 @@ namespace Astro.SuperPersonalPen
     internal static class PenEyedropper
     {
         private const int Size = 8;
-        private const float FieldOfView = 0.6f;      // degrees: roughly a fingertip-sized spot at arm's length
+        private const float FieldOfView = 0.6f;
         private const float SampleInterval = 0.1f;
 
         private static readonly string[] UiLayers = { "UI", "UI Internal", "UIInternal" };
         // Your own avatar: the full avatar (seen in mirrors and cameras) and its first-person copy.
         private static readonly string[] OwnAvatarLayers = { "PlayerLocal", "PlayerClone" };
+        private static readonly List<Renderer> HiddenRenderers = new List<Renderer>();
 
         private static Camera _camera;
         private static RenderTexture _target;
@@ -36,18 +37,34 @@ namespace Astro.SuperPersonalPen
         private static bool _busy;
         private static float _nextSample;
         private static PenController _pressedPen;
+        private static PenController _owner;
+        private static Quaternion? _aim;
         private static bool _discardReadback;
         private static Color? _sample;
 
         private enum State { Off, Ready, Picking }
         private static State _state;
         internal static bool Armed => _state != State.Off;
+        internal static Transform Tip { get; private set; }
         internal static Color? Preview { get; private set; }
 
-        internal static void Toggle()
+        internal static void Toggle(PenController pen)
         {
             if (Armed) { Disarm(); PenActions.Buzz(0.05f, 0.4f); return; }
             if (_failed) return;
+            // PenPointPosition can switch to the eraser when the wearer turns their head. Always use
+            // the drawing tip, whose forward axis the game itself uses for flip detection.
+            if (_owner != pen || Tip == null)
+            {
+                Tip = AccessTools.Field(typeof(PenController), "_penFrontPoint")?.GetValue(pen) as Transform;
+                if (Tip == null)
+                {
+                    _failed = true;
+                    SuperPersonalPenMod.Log.Error("Could not find the pen's front point. Eyedropper disabled.");
+                    return;
+                }
+                _owner = pen;
+            }
             _state = State.Ready;
             PenActions.Buzz(0.1f, 0.6f);
             PenActions.Hud("Eyedropper", "Hold the trigger to preview, release to pick");
@@ -55,7 +72,10 @@ namespace Astro.SuperPersonalPen
 
         internal static void Disarm()
         {
+            if (_state == State.Picking) Application.onBeforeRender -= RestoreAim;
             _state = State.Off;
+            _aim = null;
+            PenAimGuide.SetVisible(false);
             Preview = _sample = null;
             _discardReadback = _busy;
         }
@@ -66,20 +86,62 @@ namespace Astro.SuperPersonalPen
             // A dropped pen may never have sent the previous release.
             _pressedPen = Armed ? pen : null;
             if (!Armed) return false;
+            if (_state == State.Picking) return true;
             _state = State.Picking;
+            _aim = null;
+            Application.onBeforeRender += RestoreAim;
             _nextSample = 0f;
             return true;
         }
 
-        // Called by the palette every frame while it's showing. `hide` is the palette itself, kept out of the shot.
-        internal static void Tick(PenController pen, GameObject hide)
+        // Late VR tracking updates can rotate the parent pen after Tick. Keep following the tip's
+        // position, but don't let raw wrist rotation undo the filter just before the eyes render.
+        private static void RestoreAim()
         {
-            if (_state != State.Picking || _pressedPen != pen || _failed) return;
+            if (_aim.HasValue) PenAimGuide.Align(_aim.Value);
+        }
+
+        // Filter angular jitter in world space without pulling the origin away from the nib.
+        // Small corrections get the full smoothing time. A deliberate sweep catches up much faster.
+        private static Quaternion SmoothAim(Quaternion previous, Quaternion current, float milliseconds, float dt)
+        {
+            float seconds = Mathf.Min(milliseconds, 200f) * 0.001f;
+            float angle = Vector3.Angle(previous * Vector3.forward, current * Vector3.forward);
+            float sweep = Mathf.InverseLerp(0.5f, 4f, angle);
+            float response = Mathf.Lerp(seconds, Mathf.Min(seconds, 0.012f), sweep);
+            return Quaternion.Slerp(previous, current, 1f - Mathf.Exp(-dt / response));
+        }
+
+        // Update the physical guide every frame, independently of the slower camera readback.
+        internal static void Tick(PenController pen, GameObject palette)
+        {
+            if (!Armed || _failed) return;
+            Camera main = PlayerSetup.Instance.activeCam;
+            if (main == null || Tip == null || pen != _owner)
+            {
+                Disarm();
+                return;
+            }
+            float scale = PlayerSetup.Instance.GetPlaySpaceScale();
+            float near = Mathf.Max(0.0001f, 0.003f * scale);
+            int mask = CullingMask(main.cullingMask);
+            bool picking = _state == State.Picking && _pressedPen == pen;
+            Quaternion aim = Tip.rotation;
+            float smoothing = Settings.EyedropperSmoothing.Value;
+            if (picking && smoothing > 0f)
+            {
+                if (_aim.HasValue)
+                    aim = SmoothAim(_aim.Value, aim, smoothing, Time.unscaledDeltaTime);
+                _aim = aim;
+            }
+            else _aim = null;
+
             // Publish only when the palette can show the sample. A later readback must not change the pick.
             Preview = _sample;
-            if (_busy || Time.unscaledTime < _nextSample) return;
+            PenAimGuide.Show(Tip, pen.transform, aim, scale, near, mask, main.farClipPlane, Preview.HasValue);
+            if (!picking || _busy || Time.unscaledTime < _nextSample) return;
             _nextSample = Time.unscaledTime + SampleInterval;
-            Sample(pen, hide);
+            Sample(main, aim, near, mask, palette);
         }
 
         internal static bool EndPick(PenController pen)
@@ -107,30 +169,36 @@ namespace Astro.SuperPersonalPen
             return true;
         }
 
-        private static void Sample(PenController pen, GameObject hide)
+        private static void Sample(Camera main, Quaternion aim, float near, int mask, GameObject palette)
         {
-            Camera main = PlayerSetup.Instance?.activeCam;
-            if (main == null) return;
             if (_camera == null && !Build()) return;
 
-            Vector3 head = main.transform.position;
-            Vector3 tip = pen.PenPointPosition;
-            Vector3 dir = tip - head;
-            float reach = dir.magnitude;
-            if (reach < 1e-3f) return;
-            float scale = PlayerSetup.Instance.GetPlaySpaceScale();
-
-            _camera.transform.SetPositionAndRotation(head, Quaternion.LookRotation(dir / reach, main.transform.up));
-            _camera.nearClipPlane = reach + 0.01f * scale;      // start just past the tip: no pen, no hand
+            _camera.transform.SetPositionAndRotation(Tip.position, aim);
+            _camera.nearClipPlane = near;
             _camera.farClipPlane = Mathf.Max(main.farClipPlane, _camera.nearClipPlane + 1f);
-            _camera.cullingMask = CullingMask(main.cullingMask);
+            _camera.cullingMask = mask;
             _camera.clearFlags = main.clearFlags == CameraClearFlags.Skybox ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             _camera.backgroundColor = main.backgroundColor;
 
-            bool wasActive = hide != null && hide.activeSelf;
-            if (wasActive) hide.SetActive(false);
-            try { _camera.Render(); }
-            finally { if (wasActive) hide.SetActive(true); }
+            // Keep the pen's built-in drawing marker and our guide out of the sample. Leave pickup
+            // scripts, colliders and any renderers already hidden by the game alone.
+            try
+            {
+                palette.SetActive(false);
+                PenAimGuide.SetVisible(false);
+                _owner.GetComponentsInChildren(false, HiddenRenderers);
+                HiddenRenderers.RemoveAll(r => r == null || r.forceRenderingOff);
+                foreach (Renderer renderer in HiddenRenderers) renderer.forceRenderingOff = true;
+                _camera.Render();
+            }
+            finally
+            {
+                foreach (Renderer renderer in HiddenRenderers)
+                    if (renderer != null) renderer.forceRenderingOff = false;
+                HiddenRenderers.Clear();
+                palette.SetActive(true);
+                if (Armed) PenAimGuide.SetVisible(true);
+            }
 
             if (SystemInfo.supportsAsyncGPUReadback)
             {
