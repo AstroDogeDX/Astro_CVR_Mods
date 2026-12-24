@@ -4,6 +4,13 @@ A collection of small, random mods made by AstroDoge.
 
 ---
 
+## [DoubleTapSprint](DoubleTapSprint)
+
+With VR sprint set to **Hold**, push the movement stick twice in the same direction and hold the second push to sprint.
+A single push walks. Release the stick to stop sprinting.
+
+---
+
 ## [SoftSteps](SoftSteps) (experimental)
 
 *Smooth full-body tracking transitions for walking, running, jumping, falling, flying and swimming.*
