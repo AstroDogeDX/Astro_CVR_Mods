@@ -91,6 +91,8 @@ internal static class FootPatch
         var vrik = IKSystem.vrik;
         if (!vrik || vrik.solver != _solver) return;
         var r = vrik.references;
+        if (SoftStepsMod.DebugLog.Value && SoftStepsMod.HeadBob.Value)
+            WalkCheck.ObserveHead(_solver, r.root, r.head);
         // FinalIK targets the end of the chain, which can be the toes or ankle.
         var left = _solver.leftLeg.hasToes ? r.leftToes : r.leftFoot;
         var right = _solver.rightLeg.hasToes ? r.rightToes : r.rightFoot;

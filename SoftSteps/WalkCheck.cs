@@ -14,6 +14,29 @@ internal static class WalkCheck
     private static bool _enabled;
     private static float _elapsed, _motion, _weight;
     private static int _samples, _released;
+    private static float _minBob, _maxBob, _minHead, _maxHead;
+    private static bool _hasHeadSample;
+
+    // Compare the requested offset with the final head bone after local IK.
+    // Other IK adjustments can also contribute to the measured range.
+    internal static void ObserveHead(IKSolverVR solver, Transform root, Transform head)
+    {
+        if (_solver != solver || _frame != Time.frameCount || _elapsed < 0.75f || _elapsed >= 1.5f ||
+            !root || !head || !solver.spine.headTarget) return;
+        float bob = HeadBob.CurrentOffset;
+        float measured = Vector3.Dot(head.position - solver.spine.headTarget.position, root.up);
+        if (!_hasHeadSample)
+        {
+            _minBob = _maxBob = bob;
+            _minHead = _maxHead = measured;
+            _hasHeadSample = true;
+            return;
+        }
+        _minBob = Mathf.Min(_minBob, bob);
+        _maxBob = Mathf.Max(_maxBob, bob);
+        _minHead = Mathf.Min(_minHead, measured);
+        _maxHead = Mathf.Max(_maxHead, measured);
+    }
 
     internal static void Observe(IKSolverVR solver, bool moving, bool released, float[] muscles)
     {
@@ -22,6 +45,7 @@ internal static class WalkCheck
         {
             _elapsed = _motion = _weight = 0f;
             _samples = _released = 0;
+            _hasHeadSample = false;
             _solver = solver;
             _enabled = enabled;
         }
@@ -37,8 +61,14 @@ internal static class WalkCheck
         if (released) _released++;
         _weight = Mathf.Max(_weight, Mathf.Max(solver.leftLeg.positionWeight, solver.rightLeg.positionWeight));
         if (_elapsed >= 1.5f)
+        {
             MelonLogger.Msg($"[SoftSteps] Locomotion with mod {(enabled ? "on" : "off")}. " +
                 $"Max incoming leg muscle change {_motion:F4}. CVR released both legs on {_released}/{_samples} frames. " +
                 $"Max leg tracking weight after SoftSteps {_weight:F3}.");
+            if (_hasHeadSample)
+                MelonLogger.Msg($"[SoftSteps] Head bob at {SoftStepsMod.HeadBobIntensity.Value:F0}%. " +
+                    $"Requested range {1000f * (_maxBob - _minBob):F1} mm. " +
+                    $"Head bone range relative to tracking target {1000f * (_maxHead - _minHead):F1} mm.");
+        }
     }
 }

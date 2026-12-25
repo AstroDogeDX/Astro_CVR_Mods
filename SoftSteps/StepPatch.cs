@@ -103,6 +103,8 @@ internal static class StepPatch
         {
             FootPatch.Schedule(solver, moving || hover, __state.Left, __state.Right,
                 hover, __state.LeftRaised, __state.RightRaised);
+            if (SoftStepsMod.HeadBob.Value)
+                HeadBob.Apply(solver, moving);
             if (__state.Pelvis > 0f && solver.spine.pelvisTarget)
                 HipPatch.Schedule(solver.spine, moving || hover);
         }

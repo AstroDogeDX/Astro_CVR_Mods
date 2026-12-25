@@ -74,6 +74,26 @@ Enable **Swing only arms resting at your sides** to let each hand join the anima
 beside the tracked hip for 160 ms. Raising a hand, reaching forward or extending it to the side brings
 that arm back to tracking over 90 ms. A pickup still restores tracking immediately.
 
+## Experimental avatar head bob
+
+Turn on **Avatar head bob (experimental)** in MelonPrefs and adjust **Head bob intensity (%)**.
+Start at 200% and compare with 0% while walking past a mirror. At 100% the chest contribution
+matches v0.14.0. Increasing the intensity scales both the motion and its limit. At 200%, the
+maximum offset in either direction is 1% of avatar height, capped at 2 cm.
+
+SoftSteps follows the chest's rise and fall relative to the avatar root. When a walk or run keeps
+the chest level, the difference in height between the animated feet supplies the rhythm. Clips
+with very little vertical motion in either the chest or feet may still give a subtle result.
+
+The effect fades out when you stop. It leaves the VR camera and tracked head target untouched
+and skips the effect if the VR camera is attached to the avatar rig. The world in your headset
+should stay steady. Turn the option off if you notice any discomfort.
+
+If you still see no change, enable `DebugLog`, walk for two seconds and look for
+`[SoftSteps] Head bob` in `MelonLoader/Latest.log`. The first number after the intensity shows
+the requested vertical travel in millimetres. The second shows the final head bone's travel relative
+to its tracking target after IK. Other IK adjustments can also contribute to this measurement.
+
 ## Trying it in VR
 
 1. With ChilloutVR closed, put `SoftSteps.dll` in its `Mods` folder alongside your other MelonLoader mods.
@@ -110,6 +130,8 @@ SoftSteps leaves calibration and in-game seats to the game. It doesn't change yo
 | `HipDurationMs` | 180 | Time for the hips to switch, from 80 to 400 ms. Lower it if the hips lag behind. Raise it if the change still feels abrupt. |
 | `LiftPercent` | 4 | Extra lift as a percentage of leg length, from 0 to 10. Set it to 0 to keep the blend without added lift. |
 | `SmoothLegRotation` | On | Ease knee direction and thigh and calf twist during each step. Foot position and rotation still blend when this is off. |
+| `HeadBob` | Off | Experimental. Follow a small amount of the chest animation with the avatar's head during VR movement. |
+| `HeadBobIntensity` | 200 | Head bob strength in percent, from 0 to 400. Requires `HeadBob` on. |
 | `ArmSwing` | Off | Use the avatar's locomotion animation for free arms. A hand holding a pickup keeps its normal tracking. |
 | `RestingArmsOnly` | Off | With arm swing on, restrict it to free hands resting beside the hips. |
 | `AutoSlide` | On | Return to tracking when low or when both feet stay raised. |
@@ -137,7 +159,7 @@ The check samples the walk from 0.75 to 1.5 seconds, after both transitions have
 SoftSteps records the ankle or toe positions and rotations after local IK, relative to the player. It uses
 those poses to guide the next step without moving the trackers or changing the avatar's animation clips.
 On entry it keeps ChilloutVR's running weights throughout the leg solve and adds temporary foot offsets.
-It also blends the previous spine pose into the current one before leg IK, keeping the head in place.
+It also blends the previous spine pose into the current one before leg IK, keeping the head in place by default.
 Leg smoothing adjusts the knee around the line between the hip and ankle, keeping the solved ankle in place.
 When the leg is almost straight, SoftSteps leaves the knee direction to the game and still eases twist.
 The lift scales with the avatar's legs. It doesn't lock feet to the ground or detect foot contacts in custom

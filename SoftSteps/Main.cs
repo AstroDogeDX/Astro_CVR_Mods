@@ -1,5 +1,6 @@
 using HarmonyLib;
 using MelonLoader;
+using MelonLoader.Preferences;
 using ABI_RC.Core.InteractionSystem;
 using ABI_RC.Core.InteractionSystem.Base;
 using ABI_RC.Systems.IK;
@@ -9,13 +10,15 @@ namespace Astro.SoftSteps;
 
 public sealed class SoftStepsMod : MelonMod
 {
-    internal const string Version = "0.13.0";
+    internal const string Version = "0.15.0";
     internal static MelonPreferences_Entry<bool> Enabled;
     internal static MelonPreferences_Entry<float> DurationMs;
     internal static MelonPreferences_Entry<float> StartTimePercent;
     internal static MelonPreferences_Entry<float> HipDurationMs;
     internal static MelonPreferences_Entry<float> LiftPercent;
     internal static MelonPreferences_Entry<bool> SmoothLegRotation;
+    internal static MelonPreferences_Entry<bool> HeadBob;
+    internal static MelonPreferences_Entry<float> HeadBobIntensity;
     internal static MelonPreferences_Entry<bool> ArmSwing;
     internal static MelonPreferences_Entry<bool> RestingArmsOnly;
     internal static MelonPreferences_Entry<bool> AutoSlide;
@@ -38,6 +41,11 @@ public sealed class SoftStepsMod : MelonMod
             "Extra height in the middle of each step, from 0 to 10%. Set to 0 for blending alone.");
         SmoothLegRotation = settings.CreateEntry("SmoothLegRotation", true, "Smooth leg rotation",
             "Ease knee direction and leg twist during steps. Turn off to compare with the game's leg solve.");
+        HeadBob = settings.CreateEntry("HeadBob", false, "Avatar head bob (experimental)",
+            "Let the avatar's head follow the rhythm of the locomotion animation in VR. The headset view stays tracked.");
+        HeadBobIntensity = settings.CreateEntry("HeadBobIntensity", 200f, "Head bob intensity (%)",
+            "Requires avatar head bob. 100% uses the original strength, 200% doubles it. Range 0 to 400%.",
+            validator: new ValueRange<float>(0f, 400f));
         ArmSwing = settings.CreateEntry("ArmSwing", false, "Swing free arms while moving",
             "Use your avatar's locomotion animation for each free arm. Hands holding pickups stay tracked.");
         RestingArmsOnly = settings.CreateEntry("RestingArmsOnly", false, "Swing only arms resting at your sides",
