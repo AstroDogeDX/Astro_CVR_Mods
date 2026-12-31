@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Shader/ditheredlookalikes.bundle" LogicalName="ditheredlookalikes.bundle" />
+  </ItemGroup>
+</Project>

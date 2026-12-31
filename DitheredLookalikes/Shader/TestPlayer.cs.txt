@@ -1,0 +1,430 @@
+using UnityEngine;
+using ABI_RC.Core.Player;
+using System;
+using System.IO;
+
+namespace ABI_RC.Core.Player
+{
+    public sealed class PuppetMaster : MonoBehaviour
+    {
+        public GameObject AvatarObject;
+        public GameObject Proxy;
+        public bool IsAvatarHidden;
+        public bool IsInView => true;
+    }
+}
+
+namespace Astro.DitheredLookalikes
+{
+    // Exercise the production Blend class without game assemblies or a live player.
+    internal static class DitheredLookalikesMod
+    {
+        internal static GameObject Lookalike(PuppetMaster p) => p.Proxy;
+        internal static bool HasAsset(PuppetMaster p) => p.Proxy;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Run()
+        {
+            try
+            {
+                var bytes = File.ReadAllBytes(Path.Combine(Application.dataPath, "../../Output/ditheredlookalikes.bundle"));
+                var bundle = AssetBundle.LoadFromMemory(bytes);
+                if (!bundle) throw new Exception("Bundle rejected");
+                var shader = bundle.LoadAsset<Shader>("Assets/DitheredLookalikes.shader");
+                var composite = bundle.LoadAsset<Shader>("Assets/Composite.shader");
+                if (!composite || !composite.isSupported) throw new Exception("Composite shader unavailable");
+                bundle.Unload(false);
+                if (!shader || !shader.isSupported) throw new Exception("Shader unsupported");
+                Debug.Log($"Testing {shader.name}, {SystemInfo.graphicsDeviceType}, Unity {Application.unityVersion}");
+                var camera = new GameObject().AddComponent<Camera>();
+                camera.enabled = false;
+                camera.allowMSAA = false;
+                camera.orthographic = true;
+                camera.orthographicSize = 0.5f;
+                camera.transform.position = Vector3.back * 2;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                camera.targetTexture = new RenderTexture(128, 128, 24);
+                var pixels = new Texture2D(128, 128);
+                var player = new GameObject().AddComponent<PuppetMaster>();
+                player.AvatarObject = Quad(shader, Color.red);
+                player.Proxy = Quad(shader, Color.green);
+                foreach (var test in new[] { "base", "original", "suppressed" })
+                foreach (bool visible in new[] { true, false })
+                {
+                    var mode = test == "base" ? null : composite;
+                    var fullRenderer = player.AvatarObject.GetComponent<MeshRenderer>();
+                    fullRenderer.sharedMaterial.color = Color.red;
+                    fullRenderer.SetPropertyBlock(null);
+                    if (test == "original")
+                    {
+                        fullRenderer.sharedMaterial.color = Color.blue;
+                        var block = new MaterialPropertyBlock();
+                        block.SetColor("_Color", Color.red);
+                        fullRenderer.SetPropertyBlock(block);
+                    }
+                    var source = visible ? player.Proxy : player.AvatarObject;
+                    var target = visible ? player.AvatarObject : player.Proxy;
+                    var renderer = target.GetComponent<MeshRenderer>();
+                    var original = renderer.sharedMaterial;
+                    using (var blend = new Blend(player, visible, shader, 0, mode))
+                    {
+                        source.SetActive(true);
+                        blend.Capture(source);
+                        source.SetActive(false);
+                        target.SetActive(true);
+                        player.IsAvatarHidden = !visible;
+                        void Render(Camera cam)
+                        {
+                            blend.Render(cam);
+                            if (test == "suppressed")
+                                foreach (var cmd in cam.GetCommandBuffers(UnityEngine.Rendering.CameraEvent.BeforeForwardAlpha))
+                                    if (cmd.name == "DitheredLookalikes") cmd.Clear();
+                        }
+                        Camera.onPreCull += Render;
+                        for (int i = 0; i < 4; ++i)
+                        {
+                            camera.Render();
+                            RenderTexture.active = camera.targetTexture;
+                            pixels.ReadPixels(new Rect(0, 0, 128, 128), 0, 0);
+                            RenderTexture.active = null;
+                            int red = 0, green = 0;
+                            foreach (var c in pixels.GetPixels32())
+                            {
+                                if (c.r > 240 && c.g < 10 && c.b < 10) red++;
+                                if (c.g > 240 && c.r < 10 && c.b < 10) green++;
+                            }
+                            float actual = red / 16384f;
+                            float expected = Mathf.SmoothStep(0, 1, visible ? i / 4f : 1 - i / 4f);
+                            Debug.Log($"Mode={test} Visible={visible} step={i} red={red} green={green} expected={expected}");
+                            if (red + green != 16384 || Mathf.Abs(expected - actual) > .01f)
+                                throw new Exception("Incorrect pixel coverage");
+                            if (blend.Advance(.25f) != (i < 3)) throw new Exception("Wrong duration");
+                        }
+                        Camera.onPreCull -= Render;
+                    }
+                    if (renderer.forceRenderingOff || renderer.sharedMaterial != original) throw new Exception("Material not restored");
+                }
+                CheckScale(player, camera, pixels, shader, null);
+                CheckScale(player, camera, pixels, shader, composite);
+                CheckLighting(player, camera, pixels, shader, composite);
+                CheckFinish(player, camera, pixels, shader, composite);
+                CheckHighlights(player, camera, pixels, shader, composite);
+                Debug.Log("DitheredLookalikes render test passed");
+                Application.Quit(0);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                Application.Quit(1);
+            }
+        }
+
+        private static void CheckScale(PuppetMaster player, Camera camera, Texture2D pixels, Shader shader, Shader mode)
+        {
+            player.AvatarObject.SetActive(false);
+            player.Proxy.SetActive(false);
+            var rig = new GameObject();
+            rig.transform.position = Vector3.up * .125f;
+            rig.transform.localScale = Vector3.one * .25f;
+            var body = new GameObject();
+            body.transform.SetParent(rig.transform, false);
+            body.transform.localScale = Vector3.one * .8f;
+            var bone = new GameObject().transform;
+            bone.SetParent(rig.transform, false);
+            bone.localScale = Vector3.one * 3;
+            var mesh = new Mesh {
+                vertices = new[] { new Vector3(-1,-1), new Vector3(-1,1), new Vector3(1,1), new Vector3(1,-1) },
+                triangles = new[] { 0,1,2, 2,3,0 },
+                bindposes = new[] { bone.worldToLocalMatrix * body.transform.localToWorldMatrix }
+            };
+            var w = new BoneWeight { weight0 = 1 };
+            mesh.boneWeights = new[] { w,w,w,w };
+            var skin = body.AddComponent<SkinnedMeshRenderer>();
+            skin.rootBone = bone;
+            skin.bones = new[] { bone };
+            skin.sharedMesh = mesh;
+            skin.sharedMaterial = new Material(shader) { color = Color.red };
+            skin.updateWhenOffscreen = true;
+            player.AvatarObject = rig;
+            player.IsAvatarHidden = false;
+
+            int CountRed()
+            {
+                camera.Render();
+                RenderTexture.active = camera.targetTexture;
+                pixels.ReadPixels(new Rect(0,0,128,128), 0,0);
+                RenderTexture.active = null;
+                var colors = pixels.GetPixels32();
+                int count = 0, totalY = 0;
+                for (int i = 0; i < colors.Length; ++i)
+                {
+                    if (colors[i].r < 128) continue;
+                    count++;
+                    totalY += i / 128;
+                }
+                Debug.Log($"Red pixels={count} center={totalY / (float)Math.Max(count, 1)}");
+                if (count > 0 && Math.Abs(totalY / (float)count - 79.5f) > 1)
+                    throw new Exception("Snapshot shifted vertically");
+                return count;
+            }
+            int baseline = CountRed();
+            using (var blend = new Blend(player, false, shader, 0, mode))
+            {
+                blend.Capture(rig);
+                rig.SetActive(false);
+                player.IsAvatarHidden = true;
+                player.Proxy.SetActive(true);
+                Camera.onPreCull += blend.Render;
+                int captured = CountRed();
+                Camera.onPreCull -= blend.Render;
+                Debug.Log($"Scaled skin: live={baseline} captured={captured}");
+                if (baseline < 100 || Math.Abs(baseline - captured) > baseline * .05f)
+                    throw new Exception("Skinned snapshot changed scale");
+            }
+            using (var blend = new Blend(player, true, shader, .99f, mode))
+            {
+                blend.Capture(player.Proxy);
+                player.Proxy.SetActive(false);
+                rig.SetActive(true);
+                player.IsAvatarHidden = false;
+                Camera.onPreCull += blend.Render;
+                int incoming = CountRed();
+                Camera.onPreCull -= blend.Render;
+                if (Math.Abs(baseline - incoming) > baseline * .05f)
+                    throw new Exception("Incoming skin changed scale or was hidden");
+            }
+        }
+
+        private static void CheckLighting(PuppetMaster player, Camera camera, Texture2D pixels,
+            Shader shader, Shader composite)
+        {
+            player.AvatarObject.SetActive(false);
+            player.Proxy.SetActive(false);
+            player.AvatarObject = Quad(shader, Color.white);
+            player.Proxy = Quad(shader, Color.white);
+            player.AvatarObject.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+            player.Proxy.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            var key = new GameObject().AddComponent<Light>();
+            key.type = LightType.Directional;
+            key.intensity = 1;
+            key.color = Color.red;
+
+            Color Sample(Shader mode, Color ambient, float strength, bool lit)
+            {
+                RenderSettings.ambientLight = ambient;
+                key.enabled = lit;
+                player.Proxy.SetActive(true);
+                player.AvatarObject.SetActive(false);
+                using (var blend = new Blend(player, true, shader, .5f, mode, strength))
+                {
+                    blend.Capture(player.Proxy);
+                    player.Proxy.SetActive(false);
+                    player.AvatarObject.SetActive(true);
+                    player.IsAvatarHidden = false;
+                    Camera.onPreCull += blend.Render;
+                    camera.Render();
+                    Camera.onPreCull -= blend.Render;
+                    RenderTexture.active = camera.targetTexture;
+                    pixels.ReadPixels(new Rect(0, 0, 128, 128), 0, 0);
+                    RenderTexture.active = null;
+                    Color sum = Color.clear;
+                    foreach (Color32 pixel in pixels.GetPixels32())
+                    {
+                        if (pixel.r < 80 || pixel.g < 80 || pixel.b < 80)
+                            throw new Exception("Lighting removed coverage or darkened the avatar excessively");
+                        sum += (Color)pixel;
+                    }
+                    return sum / 16384;
+                }
+            }
+
+            foreach (var mode in new Shader[] { null, composite })
+            {
+                // Keep the light active for the first sample so the shared frame cache includes it.
+                var warm = Sample(mode, Color.black, .55f, true);
+                var dim = Sample(mode, Color.black, .55f, false);
+                var bright = Sample(mode, Color.white, .55f, false);
+                var off = Sample(mode, Color.black, 0, false);
+                Debug.Log($"Lighting composite={(bool)mode} dim={dim} bright={bright} warm={warm} off={off}");
+                if (bright.r < .96f || off.r < .96f || dim.r >= bright.r - .08f ||
+                    warm.r <= warm.g + .015f || Math.Abs(dim.r - dim.b) > .01f)
+                    throw new Exception("Lighting response outside expected range");
+            }
+        }
+
+        private static void CheckFinish(PuppetMaster player, Camera camera, Texture2D pixels, Shader shader, Shader composite)
+        {
+            player.AvatarObject.SetActive(false);
+            player.Proxy.SetActive(false);
+            player.AvatarObject = Quad(shader, Color.white);
+            player.Proxy = Quad(shader, Color.green);
+            var mesh = player.AvatarObject.GetComponent<MeshFilter>().sharedMesh;
+            mesh.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
+            mesh.RecalculateNormals();
+            var body = player.AvatarObject.GetComponent<MeshRenderer>();
+            var mask = new Texture2D(16,16);
+            var cap = new Texture2D(16,16);
+            var packed = new Texture2D(16,16,TextureFormat.RGBA32,false,true);
+            var remapped = new Texture2D(16,16,TextureFormat.RGBA32,false,true);
+            var cube = new Cubemap(16, TextureFormat.RGBA32, true);
+            for (int y = 0; y < 16; ++y)
+            for (int x = 0; x < 16; ++x)
+            {
+                mask.SetPixel(x,y,x < 8 ? Color.white : Color.black);
+                cap.SetPixel(x,y,Color.blue);
+                // Metallic everywhere, reflection mask only on the left. Alpha
+                // is deliberately zero so using standard gloss packing fails.
+                packed.SetPixel(x,y,new Color(1,1,x < 8 ? 1 : 0,0));
+                remapped.SetPixel(x,y,new Color(1,x < 8 ? 0 : 1,0,1));
+                for (int face = 0; face < 6; ++face)
+                    cube.SetPixel((CubemapFace)face, x,y,Color.red);
+            }
+            mask.Apply();
+            cap.Apply();
+            packed.Apply();
+            remapped.Apply();
+            cube.Apply();
+
+            RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom;
+            RenderSettings.customReflectionTexture = cube;
+            foreach (string finishType in new[] { "metal", "matcap", "scene", "poiyomi", "remapped", "cap4", "disabled" })
+            foreach (bool visible in new[] { true, false })
+            foreach (var mode in new Shader[] { null, composite })
+            {
+                bool metal = finishType != "matcap" && finishType != "cap4";
+                var props = new MaterialPropertyBlock();
+                if (finishType == "poiyomi" || finishType == "remapped" || finishType == "disabled")
+                {
+                    bool custom = finishType == "remapped";
+                    props.SetTexture("_MochieMetallicMaps", custom ? remapped : packed);
+                    props.SetTexture("_MochieReflCube", cube);
+                    props.SetFloat("_MochieBRDF", finishType == "disabled" ? 0 : 1);
+                    props.SetFloat("_MochieMetallicMultiplier", 1);
+                    props.SetFloat("_MochieRoughnessMultiplier", 1);
+                    if (custom)
+                    {
+                        props.SetFloat("_MochieMetallicMapsReflectionMaskChannel", 1);
+                        props.SetFloat("_MochieReflectionMaskInvert", 1);
+                        props.SetFloat("_MochieMetallicMapsRoughnessChannel", 3);
+                    }
+                }
+                else if (finishType == "cap4")
+                {
+                    props.SetFloat("_MatcapEnable", 0);
+                    props.SetFloat("_Matcap4Enable", 1);
+                    props.SetTexture("_Matcap4", cap);
+                    props.SetTexture("_Matcap4Mask", packed);
+                    props.SetFloat("_Matcap4MaskChannel", 2);
+                }
+                else
+                {
+                    props.SetTexture(metal ? "_MetallicGlossMap" : "_MatCapMask", mask);
+                    if (finishType == "metal") props.SetTexture("_Cube", cube);
+                    if (!metal) props.SetTexture("_MatCapTex", cap);
+                }
+                body.SetPropertyBlock(props);
+                var source = visible ? player.Proxy : player.AvatarObject;
+                var target = visible ? player.AvatarObject : player.Proxy;
+                using (var blend = new Blend(player, visible, shader, .5f, mode))
+                {
+                    source.SetActive(true);
+                    blend.Capture(source);
+                    source.SetActive(false);
+                    target.SetActive(true);
+                    player.IsAvatarHidden = !visible;
+                    Camera.onPreCull += blend.Render;
+                    camera.Render();
+                    Camera.onPreCull -= blend.Render;
+                    RenderTexture.active = camera.targetTexture;
+                    pixels.ReadPixels(new Rect(0,0,128,128), 0,0);
+                    RenderTexture.active = null;
+                    var colors = pixels.GetPixels32();
+                    int finish = 0, cloth = 0, proxy = 0;
+                    for (int i = 0; i < colors.Length; ++i)
+                    {
+                        var c = colors[i];
+                        int x = i % 128;
+                        if (c.g > 240 && c.b < 10 && c.r < 10) proxy++;
+                        bool match = metal ? c.r > 220 && c.b < 10 : c.b > 240 && c.r < 10;
+                        if (x < 48 && (finishType == "disabled"
+                            ? c.g > 240 && c.r > 240 && c.b > 240
+                            : c.g < 10 && match)) finish++;
+                        if (x >= 80 && c.g > 240 && c.r > 240 && c.b > 240) cloth++;
+                    }
+                    Debug.Log($"Surface={finishType} visible={visible} composite={(bool)mode} finish={finish} cloth={cloth} proxy={proxy}");
+                    if (finish < 3000 || cloth < 3000 || proxy < 8100)
+                        throw new Exception("Reflective material, mask or lookalike mismatch");
+                }
+            }
+        }
+
+        // Drive a saturated material through both the regular and the reflective
+        // path, including HDR emission that previously bypassed the correction.
+        private static void CheckHighlights(PuppetMaster player, Camera camera, Texture2D pixels,
+            Shader shader, Shader composite)
+        {
+            player.AvatarObject.SetActive(false);
+            player.Proxy.SetActive(false);
+            player.AvatarObject = Quad(shader, new Color(0,0,8));
+            player.Proxy = Quad(shader, new Color(0,0,8));
+            player.AvatarObject.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+            player.Proxy.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+            var cap = new Texture2D(16,16);
+            for (int y = 0; y < 16; ++y)
+            for (int x = 0; x < 16; ++x) cap.SetPixel(x,y,Color.blue);
+            cap.Apply();
+            var block = new MaterialPropertyBlock();
+            block.SetTexture("_MatCapTex", cap);
+            block.SetTexture("_EmissionMap", cap);
+            block.SetColor("_EmissionColor", new Color(0,0,8));
+            player.AvatarObject.GetComponent<MeshRenderer>().SetPropertyBlock(block);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            foreach (var mode in new Shader[] { null, composite })
+            foreach (bool visible in new[] { true, false })
+            foreach (bool dark in new[] { true, false })
+            {
+                RenderSettings.ambientLight = dark ? Color.black : Color.white;
+                var source = visible ? player.Proxy : player.AvatarObject;
+                var target = visible ? player.AvatarObject : player.Proxy;
+                source.SetActive(true);
+                target.SetActive(false);
+                using (var blend = new Blend(player, visible, shader, .5f, mode, 1))
+                {
+                    blend.Capture(source);
+                    source.SetActive(false);
+                    target.SetActive(true);
+                    player.IsAvatarHidden = !visible;
+                    Camera.onPreCull += blend.Render;
+                    camera.Render();
+                    Camera.onPreCull -= blend.Render;
+                    RenderTexture.active = camera.targetTexture;
+                    pixels.ReadPixels(new Rect(0,0,128,128),0,0);
+                    RenderTexture.active = null;
+                    int min = 255, max = 0;
+                    foreach (var c in pixels.GetPixels32())
+                    {
+                        min = Math.Min(min,c.b);
+                        max = Math.Max(max,c.b);
+                    }
+                    Debug.Log($"HDR blue: composite={(bool)mode} visible={visible} dark={dark} range={min}-{max}");
+                    if (min < 10 || (dark ? max > 110 : min < 235))
+                        throw new Exception("HDR flash or missing coverage");
+                }
+            }
+        }
+
+        private static GameObject Quad(Shader shader, Color color)
+        {
+            var go = new GameObject();
+            go.AddComponent<MeshFilter>().sharedMesh = new Mesh {
+                vertices = new[] { new Vector3(-1,-1,0), new Vector3(-1,1,0),
+                                   new Vector3(1,1,0), new Vector3(1,-1,0) },
+                triangles = new[] { 0,1,2, 2,3,0 }
+            };
+            go.AddComponent<MeshRenderer>().sharedMaterial = new Material(shader) { color = color };
+            return go;
+        }
+    }
+}

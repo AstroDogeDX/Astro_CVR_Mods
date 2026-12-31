@@ -1,0 +1,51 @@
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+public static class BuildDitheredLookalikes
+{
+    public static void Build()
+    {
+        var bundle = new AssetBundleBuild {
+            assetBundleName = "ditheredlookalikes.bundle",
+            assetNames = new[] { "Assets/DitheredLookalikes.shader", "Assets/Composite.shader" }
+        };
+        System.IO.Directory.CreateDirectory("Output");
+        var result = BuildPipeline.BuildAssetBundles("Output", new[] { bundle },
+            BuildAssetBundleOptions.ForceRebuildAssetBundle, BuildTarget.StandaloneWindows64);
+        if (!result) throw new System.Exception("Shader build failed");
+        if (!System.Environment.GetCommandLineArgs().Contains("-testDitheredLookalikes")) return;
+
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+            UnityEditor.SceneManagement.NewSceneSetup.EmptyScene);
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, "Assets/Test.unity");
+        var report = BuildPipeline.BuildPlayer(new[] { "Assets/Test.unity" }, "Player/Test.exe",
+            BuildTarget.StandaloneWindows64, BuildOptions.None);
+        if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            throw new System.Exception("Test player build failed");
+    }
+}
+
+
+// Minimal batch projects have no XR provider, so Unity strips the VR variant.
+public sealed class KeepStereo : UnityEditor.Build.IPreprocessShaders
+{
+    public int callbackOrder => 0;
+    public void OnProcessShader(Shader shader, UnityEditor.Rendering.ShaderSnippetData snippet,
+        System.Collections.Generic.IList<UnityEditor.Rendering.ShaderCompilerData> variants)
+    {
+        if (!shader.name.StartsWith("Hidden/Astro/") || variants.Count == 0) return;
+        var keyword = new UnityEngine.Rendering.ShaderKeyword("STEREO_INSTANCING_ON");
+        var placeholder = new UnityEngine.Rendering.ShaderKeyword("DITHEREDLOOKALIKES_KEEP");
+        for (int i = 0; i < variants.Count; ++i)
+        {
+            var variant = variants[i];
+            if (!variant.shaderKeywordSet.IsEnabled(placeholder)) continue;
+            variant.shaderKeywordSet.Disable(placeholder);
+            variant.shaderKeywordSet.Enable(keyword);
+            variants[i] = variant;
+        }
+    }
+}
+
+
