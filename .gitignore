@@ -11,3 +11,4 @@ lib_names
 .ManagedLibs/*.db
 .vs/
 lib_names.xml
+/.unity-cache/
