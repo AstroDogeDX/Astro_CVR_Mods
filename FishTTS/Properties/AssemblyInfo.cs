@@ -22,7 +22,7 @@ using MelonLoader;
 [assembly: MelonPlatform(MelonPlatformAttribute.CompatiblePlatforms.WINDOWS_X64)]
 [assembly: MelonPlatformDomain(MelonPlatformDomainAttribute.CompatibleDomains.MONO)]
 [assembly: VerifyLoaderVersion(0, 6, 1, true)]
-[assembly: MelonColor(255, 124, 190, 249)]
+[assembly: MelonColor(255, 249, 190, 124)]
 [assembly: MelonAuthorColor(255, 255, 127, 127)]
 [assembly: MelonAdditionalCredits(AssemblyInfoParams.Kafeijao)]
 [assembly: MelonOptionalDependencies("Microsoft.Win32.Registry", "UIExpansionKit")]
