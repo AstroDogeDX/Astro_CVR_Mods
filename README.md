@@ -4,10 +4,31 @@ A collection of small, random mods made by AstroDoge.
 
 ---
 
+## [LocalVisemeFix](LocalVisemeFix)
+
+Uses the same lip-sync thresholds for your microphone as for remote voices.
+Your microphone sensitivity still controls voice transmission.
+
+---
+
+## [MouseLock](MouseLock)
+
+On desktop, double-tap **Ctrl** to stay in mouse mode. Double-tap again to exit.
+Holding Ctrl still works as usual.
+
+---
+
 ## [DoubleTapSprint](DoubleTapSprint)
 
 With VR sprint set to **Hold**, push the movement stick twice in the same direction and hold the second push to sprint.
 A single push walks. Release the stick to stop sprinting.
+
+---
+
+## [Dithered Lookalikes](DitheredLookalikes) (experimental)
+
+Smoothly dither between remote players' lookalikes and full avatars on first load and as they cross the distance hider threshold.
+The blend lasts 300 ms by default and can be adjusted in MelonPreferences.
 
 ---
 
