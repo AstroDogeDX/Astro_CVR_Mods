@@ -4,6 +4,10 @@ Dithered Lookalikes blends a visible lookalike into the full avatar when it fini
 
 ## Settings
 
+`SkipDefaultProfile` defaults to `true`. On each swap the mod compares synced, profile-saveable AAS menu values with the avatar's published defaults. Matching values and avatars without AAS use the game's instant switch. Core, local, read-only and detected parameter stream targets are ignored. Disable this option to blend regardless of profile.
+
+This estimates appearance from the latest available settings. CVR pauses settings updates while a player is hidden, so a recent change can arrive too late. If the mod has no remote values yet for a configured profile, it keeps the fade.
+
 The display name is Dithered Lookalikes. The internal `[SoftSwap]` preference section keeps your previous settings. Install only `DitheredLookalikes.dll` and remove any previous `SoftSwap.dll` from Mods.
 
 In the Dithered Lookalikes category of MelonPreferences, `Enabled` turns blending on or off. `DurationMs` defaults to 300 and is clamped to 50–1000. The duration starts when the incoming mesh is ready.
@@ -15,6 +19,8 @@ In the Dithered Lookalikes category of MelonPreferences, `Enabled` turns blendin
 Locked or custom shaders may hide their settings. Matcap blending, UV transforms, multiple reflection layers and procedural effects can differ. For troubleshooting, enable `LogFinishes` temporarily. The next full-avatar swap records shader names, bound texture slots larger than four pixels, dimensions, and detected strengths in the Unity `Player.log`. Logging is off by default.
 
 ## What to expect
+
+Only skinned meshes on the full avatar participate in the fade. Static accessories and particle systems switch with the game. The lookalike uses CVR's own mesh renderer because the game skins it separately.
 
 Dithered Lookalikes samples the light probe or ambient lighting and nearby lights at the outgoing model once per swap. The lighting correction applies to reflections, matcaps and emission as well as the base color. During the blend it limits HDR peaks and reduces extreme color casts from individual light sources. The sample stays fixed during the transition. This approximation does not trace shadows or reproduce every custom shader. After the transition the game renders the model normally.
 

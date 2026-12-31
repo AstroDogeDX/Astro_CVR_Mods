@@ -47,13 +47,18 @@ namespace Astro.DitheredLookalikes
                 camera.targetTexture = new RenderTexture(128, 128, 24);
                 var pixels = new Texture2D(128, 128);
                 var player = new GameObject().AddComponent<PuppetMaster>();
-                player.AvatarObject = Quad(shader, Color.red);
+                player.AvatarObject = SkinnedQuad(shader, Color.red);
                 player.Proxy = Quad(shader, Color.green);
+                var accessory = Quad(shader, Color.blue);
+                accessory.transform.SetParent(player.AvatarObject.transform, false);
+                accessory.transform.localPosition = Vector3.right * 10;
+                var accessoryRenderer = accessory.GetComponent<MeshRenderer>();
+                var accessoryMaterial = accessoryRenderer.sharedMaterial;
                 foreach (var test in new[] { "base", "original", "suppressed" })
                 foreach (bool visible in new[] { true, false })
                 {
                     var mode = test == "base" ? null : composite;
-                    var fullRenderer = player.AvatarObject.GetComponent<MeshRenderer>();
+                    var fullRenderer = player.AvatarObject.GetComponent<SkinnedMeshRenderer>();
                     fullRenderer.sharedMaterial.color = Color.red;
                     fullRenderer.SetPropertyBlock(null);
                     if (test == "original")
@@ -65,7 +70,7 @@ namespace Astro.DitheredLookalikes
                     }
                     var source = visible ? player.Proxy : player.AvatarObject;
                     var target = visible ? player.AvatarObject : player.Proxy;
-                    var renderer = target.GetComponent<MeshRenderer>();
+                    var renderer = target.GetComponent<Renderer>();
                     var original = renderer.sharedMaterial;
                     using (var blend = new Blend(player, visible, shader, 0, mode))
                     {
@@ -77,6 +82,8 @@ namespace Astro.DitheredLookalikes
                         void Render(Camera cam)
                         {
                             blend.Render(cam);
+                            if (accessoryRenderer.sharedMaterial != accessoryMaterial)
+                                throw new Exception("Static accessory material changed");
                             if (test == "suppressed")
                                 foreach (var cmd in cam.GetCommandBuffers(UnityEngine.Rendering.CameraEvent.BeforeForwardAlpha))
                                     if (cmd.name == "DitheredLookalikes") cmd.Clear();
@@ -201,9 +208,9 @@ namespace Astro.DitheredLookalikes
         {
             player.AvatarObject.SetActive(false);
             player.Proxy.SetActive(false);
-            player.AvatarObject = Quad(shader, Color.white);
+            player.AvatarObject = SkinnedQuad(shader, Color.white);
             player.Proxy = Quad(shader, Color.white);
-            player.AvatarObject.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+            player.AvatarObject.GetComponent<SkinnedMeshRenderer>().sharedMesh.RecalculateNormals();
             player.Proxy.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             var key = new GameObject().AddComponent<Light>();
@@ -258,12 +265,12 @@ namespace Astro.DitheredLookalikes
         {
             player.AvatarObject.SetActive(false);
             player.Proxy.SetActive(false);
-            player.AvatarObject = Quad(shader, Color.white);
+            player.AvatarObject = SkinnedQuad(shader, Color.white);
             player.Proxy = Quad(shader, Color.green);
-            var mesh = player.AvatarObject.GetComponent<MeshFilter>().sharedMesh;
+            var mesh = player.AvatarObject.GetComponent<SkinnedMeshRenderer>().sharedMesh;
             mesh.uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right };
             mesh.RecalculateNormals();
-            var body = player.AvatarObject.GetComponent<MeshRenderer>();
+            var body = player.AvatarObject.GetComponent<SkinnedMeshRenderer>();
             var mask = new Texture2D(16,16);
             var cap = new Texture2D(16,16);
             var packed = new Texture2D(16,16,TextureFormat.RGBA32,false,true);
@@ -367,9 +374,9 @@ namespace Astro.DitheredLookalikes
         {
             player.AvatarObject.SetActive(false);
             player.Proxy.SetActive(false);
-            player.AvatarObject = Quad(shader, new Color(0,0,8));
+            player.AvatarObject = SkinnedQuad(shader, new Color(0,0,8));
             player.Proxy = Quad(shader, new Color(0,0,8));
-            player.AvatarObject.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
+            player.AvatarObject.GetComponent<SkinnedMeshRenderer>().sharedMesh.RecalculateNormals();
             player.Proxy.GetComponent<MeshFilter>().sharedMesh.RecalculateNormals();
             var cap = new Texture2D(16,16);
             for (int y = 0; y < 16; ++y)
@@ -379,7 +386,7 @@ namespace Astro.DitheredLookalikes
             block.SetTexture("_MatCapTex", cap);
             block.SetTexture("_EmissionMap", cap);
             block.SetColor("_EmissionColor", new Color(0,0,8));
-            player.AvatarObject.GetComponent<MeshRenderer>().SetPropertyBlock(block);
+            player.AvatarObject.GetComponent<SkinnedMeshRenderer>().SetPropertyBlock(block);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             foreach (var mode in new Shader[] { null, composite })
             foreach (bool visible in new[] { true, false })
@@ -415,15 +422,35 @@ namespace Astro.DitheredLookalikes
             }
         }
 
-        private static GameObject Quad(Shader shader, Color color)
+        private static GameObject SkinnedQuad(Shader shader, Color color) => Quad(shader, color, true);
+
+        private static GameObject Quad(Shader shader, Color color, bool skinned = false)
         {
             var go = new GameObject();
-            go.AddComponent<MeshFilter>().sharedMesh = new Mesh {
+            var mesh = new Mesh {
                 vertices = new[] { new Vector3(-1,-1,0), new Vector3(-1,1,0),
                                    new Vector3(1,1,0), new Vector3(1,-1,0) },
                 triangles = new[] { 0,1,2, 2,3,0 }
             };
-            go.AddComponent<MeshRenderer>().sharedMaterial = new Material(shader) { color = color };
+            Renderer renderer;
+            if (skinned)
+            {
+                mesh.bindposes = new[] { Matrix4x4.identity };
+                var w = new BoneWeight { weight0 = 1 };
+                mesh.boneWeights = new[] { w,w,w,w };
+                var skin = go.AddComponent<SkinnedMeshRenderer>();
+                skin.rootBone = go.transform;
+                skin.bones = new[] { go.transform };
+                skin.sharedMesh = mesh;
+                skin.updateWhenOffscreen = true;
+                renderer = skin;
+            }
+            else
+            {
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                renderer = go.AddComponent<MeshRenderer>();
+            }
+            renderer.sharedMaterial = new Material(shader) { color = color };
             return go;
         }
     }

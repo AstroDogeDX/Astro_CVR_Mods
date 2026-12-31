@@ -7,6 +7,7 @@ using MelonLoader;
 [assembly: AssemblyTitle("Dithered Lookalikes")]
 [assembly: AssemblyCompany("AstroDoge")]
 [assembly: AssemblyProduct("Dithered Lookalikes")]
+[assembly: AssemblyMetadata("HotReload", "true")]
 [assembly: MelonInfo(typeof(DitheredLookalikesMod), "Dithered Lookalikes", DitheredLookalikesMod.Version, "AstroDoge",
     downloadLink: "https://github.com/AstroDogeDX/Astro_CVR_Mods")]
 [assembly: MelonGame("", "ChilloutVR")]

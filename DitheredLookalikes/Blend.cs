@@ -17,6 +17,7 @@ internal sealed class Blend : IDisposable
     private readonly HashSet<Material> reflective = new();
     private readonly bool preserveFinish;
     internal bool LogFinishes { get; set; }
+    internal bool PendingProfileCheck { get; set; }
     private bool overlayFailed;
     private readonly Dictionary<Camera, CommandBuffer> buffers = new();
     private readonly Material outgoingPass, incomingPass;
@@ -57,13 +58,19 @@ internal sealed class Blend : IDisposable
         return mat;
     }
 
+    // CVR skins the proxy itself and displays the result with a MeshRenderer.
+    private static Renderer[] Surfaces(GameObject model, bool full) => full
+        ? model.GetComponentsInChildren<SkinnedMeshRenderer>()
+        : model.GetComponentsInChildren<MeshRenderer>();
+
     private static bool Drawable(Renderer r) =>
-        (r is MeshRenderer || r is SkinnedMeshRenderer) && r.enabled && !r.forceRenderingOff &&
+        r.enabled && !r.forceRenderingOff &&
+        (!(r is SkinnedMeshRenderer skin) || skin.sharedMesh) &&
         r.shadowCastingMode != ShadowCastingMode.ShadowsOnly;
 
     internal void Capture(GameObject source)
     {
-        var renderers = source.GetComponentsInChildren<Renderer>();
+        var renderers = Surfaces(source, !Visible);
         if (lightingStrength > 0)
         {
             Renderer body = null;
@@ -92,7 +99,6 @@ internal sealed class Blend : IDisposable
             Mesh mesh;
             if (renderer is SkinnedMeshRenderer skin)
             {
-                if (!skin.sharedMesh) continue;
                 mesh = new Mesh();
                 meshes.Add(mesh);
                 // Compensate for the scale that the transform below applies at draw time.
@@ -101,13 +107,9 @@ internal sealed class Blend : IDisposable
             else
             {
                 if (!renderer.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh) continue;
-                mesh = filter.sharedMesh;
-                // CVR frees the skinner's mesh on the way in. Avatar assets stay loaded.
-                if (Visible)
-                {
-                    mesh = Object.Instantiate(mesh);
-                    meshes.Add(mesh);
-                }
+                // CVR releases the lookalike mesh when it shows the full avatar.
+                mesh = Object.Instantiate(filter.sharedMesh);
+                meshes.Add(mesh);
             }
             // Baked vertices are relative to the skin Transform, not its root bone.
             var world = renderer is SkinnedMeshRenderer ? renderer.transform.localToWorldMatrix : renderer.localToWorldMatrix;
@@ -204,7 +206,7 @@ internal sealed class Blend : IDisposable
             target = Visible ? avatar : DitheredLookalikesMod.Lookalike(player);
             if (target && target.activeInHierarchy)
             {
-                foreach (var r in target.GetComponentsInChildren<Renderer>())
+                foreach (var r in Surfaces(target, Visible))
                 {
                     if (!Drawable(r)) continue;
                     var original = r.sharedMaterials;
@@ -212,6 +214,12 @@ internal sealed class Blend : IDisposable
                     var temporary = Convert(r, original, true);
                     replacements.Add((r, original, temporary));
                     r.sharedMaterials = temporary;
+                }
+                // A static-only avatar should switch instantly, without a proxy overlay.
+                if (Visible && replacements.Count == 0)
+                {
+                    snapshots.Clear();
+                    return;
                 }
             }
         }

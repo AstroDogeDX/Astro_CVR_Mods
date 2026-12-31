@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Reflection.Emit;
+using ABI.CCK.Components;
 using ABI_RC.Core.Player;
 using ABI_RC.Systems.NetworkIK;
 using HarmonyLib;
@@ -10,8 +11,11 @@ namespace Astro.DitheredLookalikes;
 
 public sealed class DitheredLookalikesMod : MelonMod
 {
-    internal const string Version = "0.5.0";
-    private static MelonPreferences_Entry<bool> enabled;
+    internal const string Version = "0.6.0";
+    private MelonPreferences_Category prefs;
+    private AssetBundle bundle;
+    private static MelonPreferences_Entry<bool> enabled, skipDefault;
+    private static readonly FieldInfo HasSettings = AccessTools.Field(typeof(PuppetMaster), "_aasHasValues");
     private static MelonPreferences_Entry<float> duration, lightingStrength;
     private static Shader shader, composite;
     private static MelonPreferences_Entry<bool> originalMaterials, preserveFinish, logFinishes;
@@ -22,8 +26,10 @@ public sealed class DitheredLookalikesMod : MelonMod
     public override void OnInitializeMelon()
     {
         // Keep the internal preference ID so existing installations retain their settings.
-        var prefs = MelonPreferences.CreateCategory("SoftSwap", "Dithered Lookalikes");
+        prefs = MelonPreferences.CreateCategory("SoftSwap", "Dithered Lookalikes");
         enabled = prefs.CreateEntry("Enabled", true, "Enable avatar crossfades");
+        skipDefault = prefs.CreateEntry("SkipDefaultProfile", true, "Skip default AAS profiles",
+            "Switch instantly when synced avatar settings match the avatar's defaults.");
         originalMaterials = prefs.CreateEntry("OriginalMaterials", true, "Use original avatar shaders",
             "Layer original shading over the base dither. Turn off to use the simpler texture-only effect.");
         preserveFinish = prefs.CreateEntry("ReflectiveMaterials", true, "Preserve reflective finishes",
@@ -52,21 +58,14 @@ public sealed class DitheredLookalikesMod : MelonMod
 
         using var stream = typeof(DitheredLookalikesMod).Assembly.GetManifestResourceStream("ditheredlookalikes.bundle");
         using var reader = new BinaryReader(stream);
-        var bundle = AssetBundle.LoadFromMemory(reader.ReadBytes((int)stream.Length));
+        bundle = AssetBundle.LoadFromMemory(reader.ReadBytes((int)stream.Length));
         if (!bundle)
         {
             LoggerInstance.Warning($"Unity {Application.unityVersion} rejected the embedded shader bundle. DitheredLookalikes disabled.");
             return;
         }
-        try
-        {
-            shader = bundle.LoadAsset<Shader>("Assets/DitheredLookalikes.shader");
-            composite = bundle.LoadAsset<Shader>("Assets/Composite.shader");
-        }
-        finally
-        {
-            bundle.Unload(false);
-        }
+        shader = bundle.LoadAsset<Shader>("Assets/DitheredLookalikes.shader");
+        composite = bundle.LoadAsset<Shader>("Assets/Composite.shader");
         if (!shader)
         {
             LoggerInstance.Warning("DitheredLookalikes.shader missing from the loaded bundle. DitheredLookalikes disabled.");
@@ -180,10 +179,13 @@ public sealed class DitheredLookalikesMod : MelonMod
 
             var source = visible ? Lookalike(player) : player.AvatarObject;
             if (!source || !source.activeInHierarchy) return;
+            if (!visible && skipDefault.Value && MatchesDefaults(player)) return;
 
             var blend = new Blend(player, visible, shader, start, originalMaterials.Value ? composite : null,
                 Mathf.Clamp01(lightingStrength.Value), preserveFinish.Value);
             blend.LogFinishes = logFinishes.Value;
+            // CVR restores buffered settings during SetAvatarVisibility or OnAttachAvatar.
+            blend.PendingProfileCheck = visible && skipDefault.Value;
             Active.Add(player, blend);
             blend.Capture(source);
         }
@@ -194,11 +196,63 @@ public sealed class DitheredLookalikesMod : MelonMod
         }
     }
 
+    private static bool MatchesDefaults(PuppetMaster player)
+    {
+        try
+        {
+            var manager = player.AnimatorManager;
+            if (manager == null || !manager.IsInitialized || !manager.Avatar) return false;
+            var avatar = manager.Avatar;
+            if (!avatar.avatarUsesAdvancedSettings) return true;
+            if (avatar.avatarSettings?.settings == null) return false;
+            var defaults = avatar.avatarSettings.GetDefaultProfileValues();
+            if (defaults.Count == 0) return true;
+            if (HasSettings?.GetValue(player) is not true || !manager.Animator ||
+                !manager.Animator.isInitialized) return false;
+
+            var streamed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var stream in avatar.GetComponentsInChildren<CVRParameterStream>(true))
+            {
+                if (!stream || stream.entries == null) continue;
+                foreach (var entry in stream.entries)
+                    if (entry != null) streamed.Add(entry.parameterName);
+            }
+
+            foreach (var setting in defaults)
+            {
+                // CVR excludes core and read-only parameters from saved profiles.
+                if (streamed.Contains(setting.name) ||
+                    !manager.Parameters.TryGetValue(setting.name, out var parameter) ||
+                    !parameter.CanSaveToProfile || !parameter.IsSynced) continue;
+                if (!manager.GetParameter(setting.name, out float current) ||
+                    !(Mathf.Abs(current - setting.value) <= .0001f)) return false;
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            MelonLogger.Warning($"Dithered Lookalikes could not compare AAS defaults: {ex.Message}");
+            return false;
+        }
+    }
+
     private static void BeforeCamera(Camera camera)
     {
         foreach (var pair in Active)
         {
-            try { pair.Value.Render(camera); }
+            try
+            {
+                if (pair.Value.PendingProfileCheck)
+                {
+                    pair.Value.PendingProfileCheck = false;
+                    if (MatchesDefaults(pair.Key))
+                    {
+                        Finished.Add(pair.Key);
+                        continue;
+                    }
+                }
+                pair.Value.Render(camera);
+            }
             catch (Exception ex)
             {
                 MelonLogger.Warning($"Dithered Lookalikes skipped a transition: {ex.Message}");
@@ -227,11 +281,28 @@ public sealed class DitheredLookalikesMod : MelonMod
 
     public override void OnDeinitializeMelon()
     {
-        HarmonyInstance.UnpatchSelf();
         Camera.onPreCull -= BeforeCamera;
-        foreach (var blend in Active.Values) blend.Dispose();
+        foreach (var blend in Active.Values)
+            TryCleanup("restore avatar", blend.Dispose);
         Active.Clear();
-        if (shader) UnityEngine.Object.Destroy(shader);
-        if (composite) UnityEngine.Object.Destroy(composite);
+        Finished.Clear();
+
+        // Release both bundled shaders before the next copy loads in this frame.
+        shader = composite = null;
+        if (bundle) TryCleanup("unload shaders", () => bundle.Unload(true));
+        bundle = null;
+
+        if (prefs != null)
+        {
+            TryCleanup("save settings", () => prefs.SaveToFile(false));
+            MelonPreferences.Categories.Remove(prefs);
+            prefs = null;
+        }
+    }
+
+    private void TryCleanup(string action, Action cleanup)
+    {
+        try { cleanup(); }
+        catch (Exception ex) { LoggerInstance.Warning($"Failed to {action}: {ex.Message}"); }
     }
 }
