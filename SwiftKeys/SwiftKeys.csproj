@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="ThirdParty/en_50k.txt" LogicalName="words" />
+    <EmbeddedResource Include="ThirdParty/Trie-LICENSE.txt" />
+    <EmbeddedResource Include="ThirdParty/NOTICE.md" />
+  </ItemGroup>
+</Project>
