@@ -4,13 +4,6 @@ A collection of small, random mods made by AstroDoge.
 
 ---
 
-## [LocalVisemeFix](LocalVisemeFix)
-
-Uses the same lip-sync thresholds for your microphone as for remote voices.
-Your microphone sensitivity still controls voice transmission.
-
----
-
 ## [MouseLock](MouseLock)
 
 On desktop, double-tap **Ctrl** to stay in mouse mode. Double-tap again to exit.
@@ -100,6 +93,14 @@ Current zoom level is passed to CVR's parameter stream as `Zoom Factor` - so cou
 *A quick 'n' dirty fix for missing a missing input.*
 
 Adds the missing VR input for `Input Car Boost` making the parameter stream actually useful.
+
+---
+
+## [LocalVisemeFix](LocalVisemeFix) (obsolete)
+
+> **Obsolete** — ChilloutVR has fixed the local lip-sync issue, so this mod is no longer needed.
+
+This mod matched local lip-sync thresholds to those used for remote voices without changing microphone sensitivity.
 
 ---
 
