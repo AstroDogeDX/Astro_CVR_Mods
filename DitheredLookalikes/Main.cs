@@ -11,7 +11,7 @@ namespace Astro.DitheredLookalikes;
 
 public sealed class DitheredLookalikesMod : MelonMod
 {
-    internal const string Version = "0.6.0";
+    internal const string Version = "0.6.1";
     private MelonPreferences_Category prefs;
     private AssetBundle bundle;
     private static MelonPreferences_Entry<bool> enabled, skipDefault;
@@ -29,7 +29,7 @@ public sealed class DitheredLookalikesMod : MelonMod
         prefs = MelonPreferences.CreateCategory("SoftSwap", "Dithered Lookalikes");
         enabled = prefs.CreateEntry("Enabled", true, "Enable avatar crossfades");
         skipDefault = prefs.CreateEntry("SkipDefaultProfile", true, "Skip default AAS profiles",
-            "Switch instantly when synced avatar settings match the avatar's defaults.");
+            "Only fade when a synced AAS menu value differs from its published default.");
         originalMaterials = prefs.CreateEntry("OriginalMaterials", true, "Use original avatar shaders",
             "Layer original shading over the base dither. Turn off to use the simpler texture-only effect.");
         preserveFinish = prefs.CreateEntry("ReflectiveMaterials", true, "Preserve reflective finishes",
@@ -179,7 +179,7 @@ public sealed class DitheredLookalikesMod : MelonMod
 
             var source = visible ? Lookalike(player) : player.AvatarObject;
             if (!source || !source.activeInHierarchy) return;
-            if (!visible && skipDefault.Value && MatchesDefaults(player)) return;
+            if (!visible && skipDefault.Value && !HasAasDifference(player)) return;
 
             var blend = new Blend(player, visible, shader, start, originalMaterials.Value ? composite : null,
                 Mathf.Clamp01(lightingStrength.Value), preserveFinish.Value);
@@ -196,19 +196,18 @@ public sealed class DitheredLookalikesMod : MelonMod
         }
     }
 
-    private static bool MatchesDefaults(PuppetMaster player)
+    private static bool HasAasDifference(PuppetMaster player)
     {
         try
         {
             var manager = player.AnimatorManager;
             if (manager == null || !manager.IsInitialized || !manager.Avatar) return false;
             var avatar = manager.Avatar;
-            if (!avatar.avatarUsesAdvancedSettings) return true;
-            if (avatar.avatarSettings?.settings == null) return false;
-            var defaults = avatar.avatarSettings.GetDefaultProfileValues();
-            if (defaults.Count == 0) return true;
+            if (!avatar.avatarUsesAdvancedSettings || avatar.avatarSettings?.settings == null) return false;
             if (HasSettings?.GetValue(player) is not true || !manager.Animator ||
                 !manager.Animator.isInitialized) return false;
+            var defaults = avatar.avatarSettings.GetDefaultProfileValues();
+            if (defaults == null || defaults.Count == 0) return false;
 
             var streamed = new HashSet<string>(StringComparer.Ordinal);
             foreach (var stream in avatar.GetComponentsInChildren<CVRParameterStream>(true))
@@ -220,14 +219,15 @@ public sealed class DitheredLookalikesMod : MelonMod
 
             foreach (var setting in defaults)
             {
-                // CVR excludes core and read-only parameters from saved profiles.
-                if (streamed.Contains(setting.name) ||
+                // CVR's CanSaveToProfile requires IsAAS and excludes core and read-only inputs.
+                if (string.IsNullOrEmpty(setting.name) || streamed.Contains(setting.name) ||
                     !manager.Parameters.TryGetValue(setting.name, out var parameter) ||
                     !parameter.CanSaveToProfile || !parameter.IsSynced) continue;
-                if (!manager.GetParameter(setting.name, out float current) ||
-                    !(Mathf.Abs(current - setting.value) <= .0001f)) return false;
+                if (manager.GetParameter(setting.name, out float current) &&
+                    float.IsFinite(current) && float.IsFinite(setting.value) &&
+                    Mathf.Abs(current - setting.value) > .0001f) return true;
             }
-            return true;
+            return false;
         }
         catch (Exception ex)
         {
@@ -245,7 +245,7 @@ public sealed class DitheredLookalikesMod : MelonMod
                 if (pair.Value.PendingProfileCheck)
                 {
                     pair.Value.PendingProfileCheck = false;
-                    if (MatchesDefaults(pair.Key))
+                    if (!HasAasDifference(pair.Key))
                     {
                         Finished.Add(pair.Key);
                         continue;

@@ -58,7 +58,7 @@ namespace Astro.SuperUniversalScaling
             CopyGesture = cat.CreateEntry("CopyGesture", true, "Stacked hands copy height",
                 "During the scaling gesture, turn your hands so one is above the other to copy the height of the player you're looking at; with nobody in view it resets you to your default height.");
             GazeAngle = cat.CreateEntry("GazeAngle", 12f, "Look-at angle (degrees)",
-                "How close your headset must point to a player's head or torso (2 to 45 degrees). Smaller angles help pick one player in a crowd.");
+                "If the headset ray misses, look for a head or torso within this angle (2 to 45 degrees).");
             ExtendedLimits = cat.CreateEntry("ExtendedLimits", false, "Extended height limits",
                 "Lift the standard 0.2 m - 5 m range to the one the game allows OSC (1 cm - 10 km). A world that disables " +
                 "scaling or sets its own height limits still wins.");

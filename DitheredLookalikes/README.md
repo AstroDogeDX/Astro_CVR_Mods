@@ -6,7 +6,7 @@ Dithered Lookalikes blends a visible lookalike into the full avatar when it fini
 
 `SkipDefaultProfile` defaults to `true`. On each swap the mod compares synced, profile-saveable AAS menu values with the avatar's published defaults. Matching values and avatars without AAS use the game's instant switch. Core, local, read-only and detected parameter stream targets are ignored. Disable this option to blend regardless of profile.
 
-This estimates appearance from the latest available settings. CVR pauses settings updates while a player is hidden, so a recent change can arrive too late. If the mod has no remote values yet for a configured profile, it keeps the fade.
+The mod checks once per swap and only fades when it confirms a difference greater than 0.0001. Missing or unreadable values are ignored. CVR pauses settings updates while a player is hidden, so a recent change can arrive too late for that swap.
 
 The display name is Dithered Lookalikes. The internal `[SoftSwap]` preference section keeps your previous settings. Install only `DitheredLookalikes.dll` and remove any previous `SoftSwap.dll` from Mods.
 

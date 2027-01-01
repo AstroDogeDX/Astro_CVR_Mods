@@ -99,16 +99,23 @@ namespace Astro.SuperUniversalScaling
         {
             PlayerSetup local = PlayerSetup.Instance;
             if (local == null || left == null || right == null) return false;
-            Vector3 up = local.transform.up;
-            float vertical = Mathf.Abs(Vector3.Dot((right.position - left.position).normalized, up));
-            if (vertical < (_stacked ? StackExitDot : StackEnterDot)) return false;
-
             Transform head = Headset(local);
             if (head == null) return false;
-            // Ignore pitch only for hand visibility. The right axis stays horizontal even when looking straight up.
-            Vector3 ahead = Vector3.Cross(head.right, up);
+            float vertical = StackAlignment(right.position - left.position, local.transform.up, head.up);
+            if (vertical < (_stacked ? StackExitDot : StackEnterDot)) return false;
+
+            // Accept hands raised into view as well as a lower stack held in front of the body.
             Vector3 hands = (left.position + right.position) * 0.5f - head.position;
-            return Vector3.Dot(hands, ahead) > 0f;
+            Vector3 ahead = Vector3.Cross(head.right, local.transform.up);
+            return Vector3.Dot(hands, head.forward) > 0f || Vector3.Dot(hands, ahead) > 0f;
+        }
+
+        // A stack can be upright in the headset or relative to the floor. Use the same test
+        // for the viewport exception and the hold so pitching the head doesn't drop a stack.
+        private static float StackAlignment(Vector3 between, Vector3 bodyUp, Vector3 viewUp)
+        {
+            Vector3 direction = between.normalized;
+            return Mathf.Max(Mathf.Abs(Vector3.Dot(direction, bodyUp)), Mathf.Abs(Vector3.Dot(direction, viewUp)));
         }
 
         // Mirrors UniversalScaling.OnGestureStay (game 2026.4.0). Both scaling gestures (in and out) can call this in
@@ -166,8 +173,10 @@ namespace Astro.SuperUniversalScaling
         {
             Vector3 between = rightHand.position - leftHand.position;
             if (between.sqrMagnitude < 1e-6f) return _stacked || _paused;
-            Vector3 up = PlayerSetup.Instance.transform.up;
-            float vertical = Mathf.Abs(Vector3.Dot(between.normalized, up));
+            PlayerSetup local = PlayerSetup.Instance;
+            Transform head = Headset(local);
+            Vector3 up = local.transform.up;
+            float vertical = StackAlignment(between, up, head != null ? head.up : up);
 
             if (!_stacked && vertical >= StackEnterDot)
             {
@@ -230,6 +239,11 @@ namespace Astro.SuperUniversalScaling
             if (headset == null || CVRPlayerManager.Instance == null) return null;
             Vector3 eye = headset.position;
             Vector3 forward = headset.forward;
+            var controller = local.vrRayRight != null ? local.vrRayRight : local.vrRayLeft;
+            PlayerBase direct = PlayerRaycast.Find(new Ray(eye, forward), controller);
+            if (direct != null) return direct;
+
+            // Preserve the angular tolerance for near misses and poses outside the player collider.
             float maxAngle = Mathf.Clamp(VrSettings.GazeAngle.Value, 2f, 45f);
             int blockMask = Physics.DefaultRaycastLayers & ~((1 << CVRLayers.PlayerLocal) | (1 << CVRLayers.PlayerClone)
                             | (1 << CVRLayers.PlayerNetwork) | (1 << CVRLayers.UI) | (1 << CVRLayers.UIInternal)

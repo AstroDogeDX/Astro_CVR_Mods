@@ -33,7 +33,6 @@ namespace Astro.SuperUniversalScaling
         private static bool _errorLogged;
 
         private static bool _blockZoomUntilRelease;
-        private static readonly RaycastHit[] _hits = new RaycastHit[32];
 
         internal static void Process(CVRInputManager input)
         {
@@ -143,35 +142,10 @@ namespace Astro.SuperUniversalScaling
         {
             Camera cam = local.activeCam;
             if (cam == null) return null;
-            int mask = (local.desktopRay != null ? (int)local.desktopRay.generalMask : Physics.DefaultRaycastLayers)
-                       | (1 << CVRLayers.PlayerNetwork);
-            mask &= ~((1 << CVRLayers.IgnoreRaycast) | (1 << CVRLayers.UI) | (1 << CVRLayers.PlayerLocal)
-                      | (1 << CVRLayers.MirrorReflection) | (1 << CVRLayers.UIInternal));
-
             // Crosshair (screen centre) normally; the mouse pointer when the cursor is released with Ctrl.
             Ray ray = pointer.HasValue ? cam.ScreenPointToRay(pointer.Value)
                                        : new Ray(cam.transform.position, cam.transform.forward);
-            int count = Physics.RaycastNonAlloc(ray, _hits, 100f, mask, QueryTriggerInteraction.Collide);
-            Array.Sort(_hits, 0, count, HitDistance.Instance);
-            for (int i = 0; i < count; i++)
-            {
-                Collider collider = _hits[i].collider;
-                if (collider == null) continue;
-                PlayerBase hitPlayer = collider.GetComponentInParent<PlayerBase>();
-                if (hitPlayer != null)
-                {
-                    if (hitPlayer.IsLocalPlayer) continue;
-                    return hitPlayer;
-                }
-                if (!collider.isTrigger) return null;
-            }
-            return null;
-        }
-
-        private sealed class HitDistance : System.Collections.Generic.IComparer<RaycastHit>
-        {
-            internal static readonly HitDistance Instance = new HitDistance();
-            public int Compare(RaycastHit a, RaycastHit b) => a.distance.CompareTo(b.distance);
+            return PlayerRaycast.Find(ray, local.desktopRay);
         }
 
         private static void HandleScroll(CVRInputManager input, PlayerSetup player, float scroll)
